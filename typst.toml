@@ -1,0 +1,7 @@
+[package]
+name = "eightbyten"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Peter Friese"]
+description = "A Tufte-style book template using marginalia."
+license = "MIT"
