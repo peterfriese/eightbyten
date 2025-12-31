@@ -15,6 +15,13 @@
   numbering: none
 )
 
+#let chapter-eyebrow = state("chapter-eyebrow", none)
+
+#let chapter(title, eyebrow: none) = {
+  chapter-eyebrow.update(eyebrow)
+  [= #title]
+}
+
 #let eightbyten(
   title: "Eight by Ten",
   authors: (),
@@ -26,7 +33,10 @@
   set page(
     header: context {
       let page-num = counter(page).display()
-      if here().page() > 1 {
+      let headings = query(selector(heading.where(level: 1)))
+      let is-chapter-page = headings.any(h => h.location().page() == here().page())
+
+      if here().page() > 1 and not is-chapter-page {
          if calc.odd(here().page()) {
            // Recto (Odd): Title and Page Number on Right
            // Marginalia handles margin placement (Right on Odd book)
@@ -65,6 +75,32 @@
   
   // Set basic text properties
   set text(font: "IBM Plex Sans", lang: "en")
+  set heading(numbering: "1")
+
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    v(20%)
+    
+    marginalia.header(
+      align(bottom + left)[
+        #context {
+          let eyebrow = chapter-eyebrow.get()
+          if eyebrow != none {
+             text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
+             v(-20pt)
+          }
+        }
+        #text(size: 28pt, weight: "semibold")[#it.body]
+      ],
+      align(bottom + left)[
+         #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+            #counter(heading).display()
+         ]
+      ]
+    )
+
+    v(20%)
+  }
   
   // Just show the body
   body
