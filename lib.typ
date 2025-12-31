@@ -32,6 +32,7 @@
 
   set page(
     header: context {
+      set text(font: "IBM Plex Sans")
       let page-num = counter(page).display()
       let headings = query(selector(heading.where(level: 1)))
       let is-chapter-page = headings.any(h => h.location().page() == here().page())
@@ -62,8 +63,8 @@
   
   // Initialize marginalia
   show: marginalia.setup.with(
-    inner: ( far: 20mm, width: 0mm, sep: 0mm ),
-    outer: ( far: 5mm, width: 45mm, sep: 5mm ),
+    inner: ( far: 25mm, width: 0mm, sep: 0mm ),
+    outer: ( far: 15mm, width: 45mm, sep: 5mm ),
     // top: 2.5cm,
     // bottom: 2.5cm,
     book: book,
@@ -74,13 +75,16 @@
 
   
   // Set basic text properties
-  set text(font: "IBM Plex Sans", lang: "en")
-  set heading(numbering: "1")
+  set text(font: "IBM Plex Serif", lang: "en")
+  show heading: set text(font: "IBM Plex Sans")
+  show raw: set text(font: "IBM Plex Mono")
+  set heading(numbering: "1.1")
 
   show heading.where(level: 1): it => {
     pagebreak(weak: true)
     v(20%)
     
+    set text(font: "IBM Plex Sans")
     marginalia.header(
       align(bottom + left)[
         #context {
