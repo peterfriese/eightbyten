@@ -78,6 +78,7 @@
   set text(font: "IBM Plex Serif", lang: "en")
   show heading: set text(font: "IBM Plex Sans")
   show raw: set text(font: "IBM Plex Mono")
+  set par(justify: true)
   set heading(numbering: "1.1")
 
   show heading.where(level: 1): it => {
