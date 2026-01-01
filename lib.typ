@@ -163,7 +163,7 @@
   }
 
   show heading.where(level: 1): it => {
-    pagebreak(weak: true)
+    pagebreak(to: "odd")
     v(20%)
     
     set text(font: "IBM Plex Sans")
@@ -261,10 +261,39 @@
 
 #let list-of-design-notes = {
   heading(level: 1, numbering: none, outlined: false)[List of Design Notes]
-  outline(title: none, target: figure.where(kind: "design-note"))
+  columns(2, outline(title: none, target: figure.where(kind: "design-note")))
 }
 
 #let list-of-challenges = {
   heading(level: 1, numbering: none, outlined: false)[List of Challenges]
-  outline(title: none, target: figure.where(kind: "challenge"))
+  columns(2, outline(title: none, target: figure.where(kind: "challenge")))
+}
+
+// Wrapper for the main Table of Contents
+#let toc() = {
+  heading(level: 1, numbering: none, outlined: false)[Contents]
+  columns(2, outline(title: none))
+}
+
+// Helper for Front Matter (TOC, Lists, etc.)
+// Sets margins for maximum space, but lets lists handle their own column layout
+// Also configures "i" (Roman) numbering and simple headers
+#let frontmatter(body) = {
+  set page(
+    numbering: "i",
+    margin: (x: 1in, y: 1in), // Narrower, symmetric margins
+    footer: none, // No footer (page number is in header)
+    header: context {
+      set text(font: "IBM Plex Sans", size: 9pt)
+      let page-num = counter(page).display()
+      
+      // Outer side only:
+      // Recto (Odd) -> Right
+      // Verso (Even) -> Left
+      let align-side = if calc.odd(here().page()) { right } else { left }
+      
+      align(align-side, page-num)
+    }
+  )
+  body
 }
