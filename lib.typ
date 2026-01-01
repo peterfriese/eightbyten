@@ -38,6 +38,8 @@
       let is-chapter-page = headings.any(h => h.location().page() == here().page())
 
       if here().page() > 1 and not is-chapter-page {
+         // We query for the nearest preceding chapter and section headings.
+         // This allows us to display dynamic headers like "Chapter 2: Variables" or "2.3 Scope".
          let current-chapter = query(selector(heading.where(level: 1)).before(here()))
          let current-section = query(selector(heading.where(level: 2)).before(here()))
          
@@ -80,7 +82,8 @@
   // Set the document title and author.
   set document(author: authors, title: title)
   
-  // Initialize marginalia
+  // Initialize marginalia for Tufte-style layout
+  // Book mode enables mirrored margins (recto/verso).
   show: marginalia.setup.with(
     inner: ( far: 25mm, width: 0mm, sep: 0mm ),
     outer: ( far: 15mm, width: 45mm, sep: 5mm ),
@@ -91,9 +94,19 @@
 
   
   // Set basic text properties
+  // Typography: IBM Plex Family
   set text(font: "IBM Plex Serif", lang: "en", size: 9.5pt)
   show heading: set text(font: "IBM Plex Sans")
   show raw: set text(font: "IBM Plex Mono")
+
+  // Code Block Spacing Fix:
+  // We use `codly` for code blocks, which renders as a grid.
+  // By default, the spacing is too loose. We tighten it by:
+  // 1. Reducing paragraph leading within the block.
+  // 2. Applying a negative row gutter to the grid layout.
+  // RESTRICTION: We scope this to `block: true` to avoid breaking inline code line wrapping.
+  show raw.where(block: true): set par(leading: 0.1em)
+  show raw.where(block: true): set grid(row-gutter: -2pt)
   
   set par(justify: true)
   set heading(numbering: "1.1")
