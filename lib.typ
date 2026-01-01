@@ -345,3 +345,20 @@
   ]
   pagebreak(to: "odd")
 }
+
+// Custom Quote/Epigraph Environment
+#let blockquote(attribution: none, body) = {
+  pad(y: 1.5em)[
+    #block[
+      #set text(style: "italic")
+      // Hanging opening quote placed to the left of the content
+      #place(dx: -0.5em)[“]#body”
+    ]
+    #if attribution != none {
+      align(right)[
+        #set text(style: "normal")
+        --- #attribution
+      ]
+    }
+  ]
+}
