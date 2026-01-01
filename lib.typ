@@ -251,9 +251,12 @@
   heading(level: 2, numbering: none)[Challenges]
   
   // Hidden figure for list generation
-  // We want the list to show "Chapter X: Challenges" ideally, or just "Challenges" if simple.
-  // Using generic numbering for now. 
-  tracking-figure("challenge", "Challenges", supplement: "Chapter")
+  // Use context to grab the actual Chapter number (Heading Level 1 counter)
+  context {
+    let ch-num = counter(heading).at(here()).first()
+    // Force the numbering to return the specific chapter number string
+    tracking-figure("challenge", "Challenges", supplement: "Chapter", numbering: _ => str(ch-num))
+  }
 }
 
 #let list-of-design-notes = {
