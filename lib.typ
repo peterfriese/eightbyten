@@ -3,6 +3,7 @@
 
 #let notefigure = marginalia.notefigure.with(
   show-caption: (_, caption) => {
+    set text(size: 8pt)
     if type(caption) == content and caption.has("body") {
       caption.body
     } else {
@@ -11,9 +12,12 @@
   }
 )
 
-#let note = marginalia.note.with(
-  numbering: none
-)
+#let note(body, ..args) = {
+  marginalia.note(..args, numbering: none)[
+    #set text(size: 8pt)
+    #body
+  ]
+}
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 
@@ -154,7 +158,6 @@
         let alignment = if calc.odd(page-num) { left } else { right }
         
         align(alignment)[
-          #set text(font: "IBM Plex Sans", size: 9pt)
           #block(below: 0.3em)[#strong(filename)]
           #if info != "" {
             text(style: "italic", size: 0.8em, fill: luma(100))[#info]
