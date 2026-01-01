@@ -90,7 +90,7 @@
     book: book,
   )
 
-  show: marginalia.show-frame
+  // show: marginalia.show-frame
 
   
   // Set basic text properties
@@ -105,7 +105,7 @@
   // 1. Reducing paragraph leading within the block.
   // 2. Applying a negative row gutter to the grid layout.
   // RESTRICTION: We scope this to `block: true` to avoid breaking inline code line wrapping.
-  show raw.where(block: true): set par(leading: 0.1em)
+  show raw.where(block: true): set par(leading: 0.35em)
   show raw.where(block: true): set grid(row-gutter: -2pt)
   
   set par(justify: true)
@@ -139,4 +139,36 @@
   
   // Just show the body
   body
+}
+
+// Define the snippet function
+#let snippet(filename: "", info: "", body) = {
+  block(breakable: false, width: 100%, {
+    // Use marginalia note for the side content
+    note(
+      dy: 1.9em, // Vertical adjustment to align baseline
+      context {
+        let page-num = here().page()
+        // Recto (Odd) -> Margin Right -> Align Left
+        // Verso (Even) -> Margin Left -> Align Right
+        let alignment = if calc.odd(page-num) { left } else { right }
+        
+        align(alignment)[
+          #set text(font: "IBM Plex Sans", size: 9pt)
+          #block(below: 0.3em)[#strong(filename)]
+          #if info != "" {
+            text(style: "italic", size: 0.8em, fill: luma(100))[#info]
+          }
+        ]
+      }
+    )
+    
+    // Render the body with left AND right borders
+    block(
+      stroke: (left: 1pt + luma(200), right: 1pt + luma(200)),
+      inset: (left: 1em, right: 1em, y: 0.5em),
+      width: 100%,
+      body
+    )
+  })
 }
