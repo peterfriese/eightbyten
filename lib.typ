@@ -21,9 +21,9 @@
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 
-#let chapter(title, eyebrow: none) = {
+#let chapter(title, eyebrow: none, numbering: "1.") = {
   chapter-eyebrow.update(eyebrow)
-  [= #title]
+  heading(level: 1, numbering: numbering)[#title]
 }
 
 #let eightbyten(
@@ -33,6 +33,42 @@
   body
 ) = {
   set page(width: 8in, height: 10in)
+  
+  // 1. Generate Title Page (Recto)
+  if book {
+     page(header: none, footer: none, margin: (x: 1.5in, y: 2in))[
+       #v(1fr)
+       #align(center)[
+         #text(font: "IBM Plex Sans", weight: "bold", size: 36pt, title)
+         
+         #v(2em)
+         
+         #text(weight: "regular", size: 18pt, authors.join(", "))
+       ]
+       #v(2fr)
+       #align(center)[
+         #text(style: "italic", "Published by One by One")
+       ]
+     ]
+     
+     // 2. Copyright Page (Verso)
+     page(header: none, footer: none, margin: (x: 1.5in, y: 2in))[
+        #align(bottom + left)[
+          #set text(size: 8pt, fill: luma(100))
+          *#title* \
+          Copyright © 2025 #authors.join(", ") \
+          All rights reserved.
+          
+          \
+          *Fonts:* IBM Plex Serif, IBM Plex Sans, IBM Plex Mono \
+          *Source Code:* https://github.com/peterfriese/eightbyten \
+          *ISBN:* 978-X-XXXX-XXXX-X \
+          
+          \
+          Printed in the Cloud.
+        ]
+     ]
+  }
 
   set page(
     header: context {
@@ -296,4 +332,16 @@
     }
   )
   body
+}
+
+// Dedication Page Helper
+#let dedication(body) = {
+  page(header: none, footer: none)[
+    #v(1fr)
+    #align(center + horizon)[
+      #text(style: "italic", size: 12pt, body)
+    ]
+    #v(2fr)
+  ]
+  pagebreak(to: "odd")
 }
