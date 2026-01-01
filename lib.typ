@@ -65,19 +65,17 @@
   show: marginalia.setup.with(
     inner: ( far: 25mm, width: 0mm, sep: 0mm ),
     outer: ( far: 15mm, width: 45mm, sep: 5mm ),
-    // top: 2.5cm,
-    // bottom: 2.5cm,
     book: book,
-    // clearance: 12pt,
   )
 
   show: marginalia.show-frame
 
   
   // Set basic text properties
-  set text(font: "IBM Plex Serif", lang: "en")
+  set text(font: "IBM Plex Serif", lang: "en", size: 9.5pt)
   show heading: set text(font: "IBM Plex Sans")
   show raw: set text(font: "IBM Plex Mono")
+  
   set par(justify: true)
   set heading(numbering: "1.1")
 
@@ -91,8 +89,8 @@
         #context {
           let eyebrow = chapter-eyebrow.get()
           if eyebrow != none {
-             text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
-             v(-20pt)
+            text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
+            v(-20pt)
           }
         }
         #text(size: 28pt, weight: "semibold")[#it.body]
