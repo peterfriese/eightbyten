@@ -115,6 +115,53 @@
   set par(justify: true)
   set heading(numbering: "1.1")
 
+  // TOC customization
+  show outline.entry: it => {
+    let el = it.element
+    let body = if el.func() == heading { el.body } else if el.func() == figure { el.caption } else { it.body }
+    
+    // 1. Level 1 entries: Bold and format as "Chapter X: "
+    if el.func() == heading and el.level == 1 {
+       if el.numbering != none {
+         let num = counter(heading).at(el.location()).first()
+         body = [Chapter #num: #body]
+       }
+       body = strong(body)
+    }
+
+    // 2. Level 2+ entries: Add numbering if present
+    if el.func() == heading and el.level > 1 and el.numbering != none {
+       let counts = counter(heading).at(el.location())
+       let num = numbering(el.numbering, ..counts)
+       body = [#num #body]
+    }
+
+    // 3. Challenges and Design Notes (unnumbered L2) should be capitalized
+    // Check headings (Main TOC)
+    if el.func() == heading and el.level == 2 and el.numbering == none {
+      body = upper(body)
+    }
+    
+    // Standard TOC entry layout:
+    // Use grid to strictly force side-by-side layout
+    block(link(el.location(), 
+      grid(
+        columns: (auto, 1fr, auto),
+        gutter: 0.5em,
+        body,
+        align(bottom, box(width: 1fr, repeat[ . ])),
+        {
+           let page-num = context counter(page).at(el.location()).first()
+           if el.func() == heading and el.level == 1 {
+             strong(page-num)
+           } else {
+             page-num
+           }
+        }
+      )
+    ))
+  }
+
   show heading.where(level: 1): it => {
     pagebreak(weak: true)
     v(20%)
@@ -132,9 +179,11 @@
         #text(size: 28pt, weight: "semibold")[#it.body]
       ],
       align(bottom + left)[
-         #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
-            #counter(heading).display()
-         ]
+         #if it.numbering != none {
+            text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+               #counter(heading).display()
+            ]
+         }
       ]
     )
 
@@ -174,4 +223,45 @@
       body
     )
   })
+}
+
+// Helper for hidden tracking figures
+#let tracking-figure(kind, caption, numbering: "1", supplement:auto) = {
+  // We place it in a zero-height block to hide it visually but keep it in the DOM for outlines
+  block(height: 0pt, width: 0pt,
+    hide(figure(
+      kind: kind,
+      caption: caption,
+      supplement: supplement,
+      numbering: numbering,
+      outlined: true,
+    )[])
+  )
+}
+
+#let design-note(title) = {
+  // Unnumbered heading visually
+  heading(level: 2, numbering: none)[Design Note: #title]
+  // Hidden figure for list generation
+  tracking-figure("design-note", title, supplement: none, numbering: none)
+}
+
+#let challenges() = {
+  // Unnumbered heading visually
+  heading(level: 2, numbering: none)[Challenges]
+  
+  // Hidden figure for list generation
+  // We want the list to show "Chapter X: Challenges" ideally, or just "Challenges" if simple.
+  // Using generic numbering for now. 
+  tracking-figure("challenge", "Challenges", supplement: "Chapter")
+}
+
+#let list-of-design-notes = {
+  heading(level: 1, numbering: none, outlined: false)[List of Design Notes]
+  outline(title: none, target: figure.where(kind: "design-note"))
+}
+
+#let list-of-challenges = {
+  heading(level: 1, numbering: none, outlined: false)[List of Challenges]
+  outline(title: none, target: figure.where(kind: "challenge"))
 }
