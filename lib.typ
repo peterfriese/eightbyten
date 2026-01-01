@@ -38,19 +38,38 @@
       let is-chapter-page = headings.any(h => h.location().page() == here().page())
 
       if here().page() > 1 and not is-chapter-page {
+         let current-chapter = query(selector(heading.where(level: 1)).before(here()))
+         let current-section = query(selector(heading.where(level: 2)).before(here()))
+         
          if calc.odd(here().page()) {
-           // Recto (Odd): Title and Page Number on Right
-           // Marginalia handles margin placement (Right on Odd book)
-           // We just need to align the body content to the right.
+           // Recto (Odd): "NN.M SECTION TITLE"
+           let content = if current-section.len() > 0 {
+             let sec = current-section.last()
+             let result = counter(heading).at(sec.location())
+             let num = numbering(heading.numbering, ..result)
+             [#num #upper(sec.body)]
+           } else {
+             // Fallback if no section yet (or allow empty?)
+             "" 
+           }
+           
            marginalia.header(
-             align(right, title), 
+             align(right, content), 
              align(right, page-num)
            ) 
          } else {
-           // Verso (Even): Default (Title Left, Page Num Left/Margin Left?)
-           // User said Verso is good.
+           // Verso (Even): "CHAPTER NN: CHAPTER TITLE"
+           let content = if current-chapter.len() > 0 {
+             let ch = current-chapter.last()
+             let result = counter(heading).at(ch.location())
+             let num = numbering(heading.numbering, ..result)
+             [CHAPTER #num: #upper(ch.body)]
+           } else {
+             ""
+           }
+
            marginalia.header(
-             title, 
+             content, 
              page-num
            )
          }
