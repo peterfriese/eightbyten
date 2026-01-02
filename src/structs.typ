@@ -5,7 +5,7 @@
     #body
   ]
 }
-#import "utils.typ": tracking-figure
+#import "utils.typ" as utils: tracking-figure, get-margin-align
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 
@@ -49,10 +49,7 @@
     note(
       dy: 1.9em, // Vertical adjustment to align baseline
       context {
-        let page-num = here().page()
-        // Recto (Odd) -> Margin Right -> Align Left
-        // Verso (Even) -> Margin Left -> Align Right
-        let alignment = if calc.odd(page-num) { left } else { right }
+        let alignment = utils.get-margin-align(here())
         
         align(alignment)[
           #block(below: 0.3em)[#strong(filename)]

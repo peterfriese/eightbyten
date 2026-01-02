@@ -1,9 +1,10 @@
 #import "@preview/marginalia:0.3.1" as marginalia
 #import "structs.typ": chapter-eyebrow
+#import "config.typ": default-sizes, default-margins
 
 #let current-sans-font = state("current-sans-font", "IBM Plex Sans")
 
-#let chapter-page-layout(fonts, it) = {
+#let chapter-page-layout(fonts, sizes, it) = {
     pagebreak(to: "odd")
     v(20%)
     
@@ -14,7 +15,7 @@
       marginalia.header(
         align(bottom + left)[
           #context { none }
-          #text(size: 28pt, weight: "semibold")[#it.body]
+          #text(size: sizes.h1, weight: "semibold")[#it.body]
         ],
         align(bottom + left)[
            // "PART" shouldn't affect the height/alignment of the block relative to the Title.
@@ -23,7 +24,7 @@
            #if it.numbering != none and it.label == <part> {
              v(0pt) // Anchor
              place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
-             text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+             text(size: sizes.h1-lg, weight: "extralight", fill: text.fill.lighten(30%))[
                #counter("part").display()
              ]
            } else {
@@ -47,7 +48,7 @@
                 v(0.5em) // Spacing between eyebrow and title
              }
           }
-          #text(size: 28pt, weight: "semibold")[#it.body]
+          #text(size: sizes.h1, weight: "semibold")[#it.body]
         ],
         none // Suppress right margin content completely
       )
@@ -58,15 +59,15 @@
           #context {
             let eyebrow = chapter-eyebrow.get()
             if eyebrow != none {
-              text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
+              text(size: sizes.eyebrow, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
               v(-20pt)
             }
           }
-          #text(size: 28pt, weight: "semibold")[#it.body]
+          #text(size: sizes.h1, weight: "semibold")[#it.body]
         ],
         align(bottom + left)[
            #if it.numbering != none {
-              text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+              text(size: sizes.h1-lg, weight: "extralight", fill: text.fill.lighten(30%))[
                  #counter(heading).display()
               ]
            }
@@ -92,7 +93,7 @@
 #let frontmatter(body) = {
   set page(
     numbering: "i",
-    margin: (x: 1in, y: 1in), // Narrower, symmetric margins
+    margin: default-margins.frontmatter, // Narrower, symmetric margins.
     footer: none, // No footer (page number is in header)
     header: context {
       set text(font: current-sans-font.get(), size: 9pt)
@@ -111,7 +112,7 @@
 
 // Dedication Page Helper
 #let dedication(body) = {
-  page(header: none, footer: none, margin: (x: 1in, y: 1in))[
+  page(header: none, footer: none, margin: default-margins.frontmatter)[
     #v(1fr)
     #align(center + horizon)[
       #text(style: "italic", size: 12pt, body)
