@@ -1,5 +1,6 @@
 #import "@preview/marginalia:0.3.1" as marginalia
 #import marginalia: note, wideblock
+#import "@preview/in-dexter:0.7.2": *
 
 #let notefigure = marginalia.notefigure.with(
   show-caption: (_, caption) => {
@@ -33,6 +34,31 @@
   // We'll just step the part counter.
   counter("part").step()
   [#heading(level: 1, supplement: "Part", numbering: none)[#title] <part>]
+}
+
+#let appendix(title) = {
+  // Appendices use Roman numbering (I, II...) per user request
+  heading(level: 1, numbering: "I", supplement: "Appendix")[#title]
+}
+
+#let special-appendix(title) = {
+  // Special unnumbered appendices (Glossary, Index, Bibliography)
+  // These should appear in TOC and have headers, but no numbering.
+  [#heading(level: 1, numbering: none, supplement: "Appendix")[#title] <special-appendix>]
+}
+
+#let backmatter(body) = {
+  // Semantic wrapper for backmatter content
+  // Enforce Arabic page numbering, but suppress default footer
+  set page(numbering: "1", footer: none)
+  // Reset heading counter so Appendices start at 1
+  counter(heading).update(0)
+  body
+}
+
+#let appendix-part(title) = {
+  // Unnumbered part page for Appendices (no "PART n" prefix)
+  [#heading(level: 1, numbering: none, supplement: "Part")[#title] <appendix-part>]
 }
 
 #let eightbyten(
@@ -105,7 +131,7 @@
          
          if current-chapter.len() > 0 {
              let ch = current-chapter.last()
-             if (ch.has("label") and ch.label == <part>) or ch.numbering == none { return none }
+             if (ch.has("label") and ch.label == <part>) or (ch.numbering == none and not (ch.has("label") and ch.label == <special-appendix>)) { return none }
          }
 
          if calc.odd(here().page()) {
@@ -130,7 +156,7 @@
              if ch.numbering != none {
                 let result = counter(heading).at(ch.location())
                 let num = numbering(heading.numbering, ..result)
-                [CHAPTER #num: #upper(ch.body)]
+                [#upper(ch.supplement) #num: #upper(ch.body)]
              } else {
                 upper(ch.body)
              }
@@ -192,11 +218,21 @@
        body = strong(body)
     }
 
-    // 1. Level 1 entries (Chapters): Bold and format as "Chapter X: "
-    if el.func() == heading and el.level == 1 and not (el.has("label") and el.label == <part>) {
+    // 0.1 Appendix Part entries: "TITLE" (No prefix, Uppercase, Bold)
+    if el.func() == heading and el.has("label") and el.label == <appendix-part> {
+       body = upper(el.body)
+       body = strong(body)
+    }
+
+    // 1. Level 1 entries: Format as "Chapter X: " OR "Appendix X: "
+    if el.func() == heading and el.level == 1 and not (el.has("label") and (el.label == <part> or el.label == <appendix-part>)) {
        if el.numbering != none {
          let num = counter(heading).at(el.location()).first()
-         body = [Chapter #num: #body]
+         let sup = if el.has("supplement") { el.supplement } else { "Chapter" }
+         
+         // User requested "NOT prefixed with Chapter" for appendices.
+         // If generic chapter, use "Chapter". If Appendix, use "Appendix".
+         body = [#sup #num: #body]
        }
        body = strong(body)
     }
@@ -220,10 +256,9 @@
     let separator-after = none
 
     // Add space before ALL Level 1 entries (Chapters and Parts)
-    // For Parts, we force a column break to start fresh.
-    // For Chapters, we mostly just want consistent rhythm.
+    // For Parts AND Appendix Parts, we force a column break to start fresh.
     if el.func() == heading and el.level == 1 {
-       if el.has("label") and el.label == <part> {
+       if el.has("label") and (el.label == <part> or el.label == <appendix-part>) {
          separator-before = colbreak(weak: true)
        } else {
          separator-before = v(1.5em, weak: true)
@@ -263,8 +298,8 @@
     
     set text(font: fonts.sans)
     
-    if it.has("label") and it.label == <part> {
-      // Part Layout
+    if (it.has("label") and (it.label == <part> or it.label == <appendix-part>)) {
+      // Part / Appendix Part Layout
       marginalia.header(
         align(bottom + left)[
           #context { none }
@@ -273,12 +308,37 @@
         align(bottom + left)[
            // "PART" shouldn't affect the height/alignment of the block relative to the Title.
            // We place it, or ensure the Number determines the baseline.
-           #v(0pt) // Anchor
-           #place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
-           #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
-             #counter("part").display()
-           ]
+           // Only show "PART" label and number if it is a numbered Part (not Appendix Part)
+           #if it.numbering != none and it.label == <part> {
+             v(0pt) // Anchor
+             place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
+             text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+               #counter("part").display()
+             ]
+           } else {
+             // For Appendix Part (Unnumbered), just empty space on the right?
+             // Or maybe we want the "Appendices" title to span? 
+             // Current logic keeps it in the left marginalia block, which is distinct.
+             none
+           }
         ]
+      )
+    } else if (it.has("supplement") and it.supplement == "Appendix") or (it.has("label") and it.label == <special-appendix>) {
+      // Appendix Layout (Regular & Special)
+      // Goal: Title on Left. Optional "Appendix I" eyebrow on Left. NO Right Margin Number.
+      marginalia.header(
+        align(bottom + left)[
+          #context {
+             // For Regular Numbered Appendices, render "Appendix I" as eyebrow
+             if it.numbering != none {
+                let num = counter(heading).display(it.numbering)
+                text(size: 14pt, weight: "regular", fill: black.lighten(20%))[Appendix #num]
+                v(0.5em) // Spacing between eyebrow and title
+             }
+          }
+          #text(size: 28pt, weight: "semibold")[#it.body]
+        ],
+        none // Suppress right margin content completely
       )
     } else {
       // Standard Chapter Layout
@@ -386,9 +446,9 @@
 }
 
 // Wrapper for the main Table of Contents
-#let toc() = {
+#let toc(depth: 2) = {
   heading(level: 1, numbering: none, outlined: false)[Contents]
-  columns(2, outline(title: none))
+  columns(2, outline(title: none, depth: depth))
 }
 
 // Helper for Front Matter (TOC, Lists, etc.)
