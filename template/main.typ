@@ -33,10 +33,10 @@
 #pagebreak()
 #counter(page).update(1)
 
-// Initialize codly for nice code blocks
-#import "@preview/codly:1.3.0": *
-#import "@preview/codly-languages:0.1.1": *
-#show: codly-init.with()
+// Codly is now initialized by the template.
+// function `codly` must be imported if you want to override settings:
+#import "@preview/codly:1.3.0": codly
+// You can override settings here if needed:
 #codly(
   zebra-fill: none,
   display-name: false,
