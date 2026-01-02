@@ -24,9 +24,7 @@
 
 #pagebreak()
 
-// Initialize codly
-#import "@preview/codly:1.3.0": *
-#show: codly-init.with()
+// Codly is initialized by the template
 
 #part("Part One")
 
