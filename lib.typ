@@ -20,6 +20,7 @@
 }
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
+#let current-sans-font = state("current-sans-font", "IBM Plex Sans")
 
 #let chapter(title, eyebrow: none, numbering: "1.") = {
   chapter-eyebrow.update(eyebrow)
@@ -29,9 +30,18 @@
 #let eightbyten(
   title: "Eight by Ten",
   authors: (),
+  publisher: "Published by One by One",
+  isbn: "978-X-XXXX-XXXX-X",
+  printer-info: "Printed in the Cloud.",
+  fonts: (
+    serif: "IBM Plex Serif",
+    sans: "IBM Plex Sans",
+    mono: "IBM Plex Mono"
+  ),
   book: true,
   body
 ) = {
+  current-sans-font.update(fonts.sans)
   set page(width: 8in, height: 10in)
   
   // 1. Generate Title Page (Recto)
@@ -39,7 +49,7 @@
      page(header: none, footer: none, margin: (x: 1.5in, y: 2in))[
        #v(1fr)
        #align(center)[
-         #text(font: "IBM Plex Sans", weight: "bold", size: 36pt, title)
+         #text(font: fonts.sans, weight: "bold", size: 36pt, title)
          
          #v(2em)
          
@@ -47,32 +57,34 @@
        ]
        #v(2fr)
        #align(center)[
-         #text(style: "italic", "Published by One by One")
+         #text(style: "italic", publisher)
        ]
      ]
      
      // 2. Copyright Page (Verso)
-     page(header: none, footer: none, margin: (x: 1.5in, y: 2in))[
-        #align(bottom + left)[
+     // Use margin: 0pt as requested for full control
+     page(header: none, footer: none, margin: 0pt)[
+        #v(1fr)
+        #pad(left: 1.5in, bottom: 1in)[
           #set text(size: 8pt, fill: luma(100))
           *#title* \
           Copyright © 2025 #authors.join(", ") \
           All rights reserved.
           
           \
-          *Fonts:* IBM Plex Serif, IBM Plex Sans, IBM Plex Mono \
+          *Fonts:* #fonts.serif, #fonts.sans, #fonts.mono \
           *Source Code:* https://github.com/peterfriese/eightbyten \
-          *ISBN:* 978-X-XXXX-XXXX-X \
+          *ISBN:* #isbn \
           
           \
-          Printed in the Cloud.
+          #printer-info
         ]
      ]
   }
 
   set page(
     header: context {
-      set text(font: "IBM Plex Sans")
+      set text(font: fonts.sans)
       let page-num = counter(page).display()
       let headings = query(selector(heading.where(level: 1)))
       let is-chapter-page = headings.any(h => h.location().page() == here().page())
@@ -130,14 +142,14 @@
     book: book,
   )
 
-  // show: marginalia.show-frame
+  show: marginalia.show-frame
 
   
   // Set basic text properties
   // Typography: IBM Plex Family
-  set text(font: "IBM Plex Serif", lang: "en", size: 9.5pt)
-  show heading: set text(font: "IBM Plex Sans")
-  show raw: set text(font: "IBM Plex Mono")
+  set text(font: fonts.serif, lang: "en", size: 9.5pt)
+  show heading: set text(font: fonts.sans)
+  show raw: set text(font: fonts.mono)
 
   // Code Block Spacing Fix:
   // We use `codly` for code blocks, which renders as a grid.
@@ -202,7 +214,7 @@
     pagebreak(to: "odd")
     v(20%)
     
-    set text(font: "IBM Plex Sans")
+    set text(font: fonts.sans)
     marginalia.header(
       align(bottom + left)[
         #context {
@@ -320,7 +332,7 @@
     margin: (x: 1in, y: 1in), // Narrower, symmetric margins
     footer: none, // No footer (page number is in header)
     header: context {
-      set text(font: "IBM Plex Sans", size: 9pt)
+      set text(font: current-sans-font.get(), size: 9pt)
       let page-num = counter(page).display()
       
       // Outer side only:
@@ -336,14 +348,13 @@
 
 // Dedication Page Helper
 #let dedication(body) = {
-  page(header: none, footer: none)[
+  page(header: none, footer: none, margin: (x: 1in, y: 1in))[
     #v(1fr)
     #align(center + horizon)[
       #text(style: "italic", size: 12pt, body)
     ]
     #v(2fr)
   ]
-  pagebreak(to: "odd")
 }
 
 // Custom Quote/Epigraph Environment
