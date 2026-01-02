@@ -60,9 +60,28 @@ Once installed locally, you can use the template by creating a file that imports
 Wrap your content in `frontmatter`, `main content`, and `backmatter`:
 
 ```typ
-#include "frontmatter.typ"
-#include "mainmatter.typ"  
-#include "backmatter.typ"
+#frontmatter[
+  #dedication[To my cat.]
+  #toc()
+  #pagebreak()
+  #list-of-design-notes
+]
+
+#mainmatter[
+  #part("The Beginning")
+  #include "chapters/01-introduction.typ"
+
+  #part("The End")
+  #include "chapters/02-conclusion.typ"
+]
+
+#backmatter[
+  #appendix-part("Appendices")
+  #include "chapters/99-appendix.typ"
+
+  #special-appendix("Index")
+  #make-index(title: none, outlined: false)
+]
 ```
 
 ### Chapters & Parts
@@ -124,10 +143,8 @@ The `eightbyten` function accepts several configuration parameters:
 | `title`         | `string`  | `"Eight by Ten"`    | Title of the book. |
 | `authors`       | `array`   | `()`                | List of authors. |
 | `publisher`     | `string`  | `"..."`             | Publisher name. |
-| `repository`    | `string`  | `"..."`             | URL to source code (shown on copyright page). Set to `none` to hide. |
 | `isbn`          | `string`  | `"..."`             | ISBN text. |
-| `printer-info`  | `content` | `"..."`             | Printer information text on copyright page. |
-| `paper`         | `string`  | `"8in x 10in"`      | Page size. Supports standard names (e.g. "a4") or custom strings (e.g. "8in x 10in", "12cm x 12cm"). |
+| `paper`         | `string`  | `"8in x 10in"`      | Page size (e.g., "a4", "us-letter" or none for default). |
 | `fonts`         | `dict`    | `default-fonts`     | Setup for `serif`, `sans`, and `mono`. |
 | `debug`         | `bool`    | `false`             | Show debug frames for layout. |
 | `codly-support` | `bool`    | `true`              | Enable `codly` integration. |
