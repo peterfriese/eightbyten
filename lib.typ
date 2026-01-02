@@ -22,9 +22,17 @@
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 #let current-sans-font = state("current-sans-font", "IBM Plex Sans")
 
-#let chapter(title, eyebrow: none, numbering: "1.") = {
+#let chapter(title, eyebrow: none, numbering: "1.", outlined: true) = {
   chapter-eyebrow.update(eyebrow)
-  heading(level: 1, numbering: numbering)[#title]
+  heading(level: 1, numbering: numbering, outlined: outlined)[#title]
+}
+
+#let part(title) = {
+  // Reset chapter counter when starting a new part? 
+  // Customarily parts might reset chapters, but user didn't ask. 
+  // We'll just step the part counter.
+  counter("part").step()
+  [#heading(level: 1, supplement: "Part", numbering: none)[#title] <part>]
 }
 
 #let eightbyten(
@@ -95,6 +103,11 @@
          let current-chapter = query(selector(heading.where(level: 1)).before(here()))
          let current-section = query(selector(heading.where(level: 2)).before(here()))
          
+         if current-chapter.len() > 0 {
+             let ch = current-chapter.last()
+             if (ch.has("label") and ch.label == <part>) or ch.numbering == none { return none }
+         }
+
          if calc.odd(here().page()) {
            // Recto (Odd): "NN.M SECTION TITLE"
            let content = if current-section.len() > 0 {
@@ -103,7 +116,6 @@
              let num = numbering(heading.numbering, ..result)
              [#num #upper(sec.body)]
            } else {
-             // Fallback if no section yet (or allow empty?)
              "" 
            }
            
@@ -112,12 +124,16 @@
              align(right, page-num)
            ) 
          } else {
-           // Verso (Even): "CHAPTER NN: CHAPTER TITLE"
+           // Verso (Even): "CHAPTER NN: CHAPTER TITLE" or "TITLE"
            let content = if current-chapter.len() > 0 {
              let ch = current-chapter.last()
-             let result = counter(heading).at(ch.location())
-             let num = numbering(heading.numbering, ..result)
-             [CHAPTER #num: #upper(ch.body)]
+             if ch.numbering != none {
+                let result = counter(heading).at(ch.location())
+                let num = numbering(heading.numbering, ..result)
+                [CHAPTER #num: #upper(ch.body)]
+             } else {
+                upper(ch.body)
+             }
            } else {
              ""
            }
@@ -165,11 +181,19 @@
 
   // TOC customization
   show outline.entry: it => {
+    set text(font: fonts.sans)
     let el = it.element
     let body = if el.func() == heading { el.body } else if el.func() == figure { el.caption } else { it.body }
     
-    // 1. Level 1 entries: Bold and format as "Chapter X: "
-    if el.func() == heading and el.level == 1 {
+    // 0. Part entries: "PART n. TITLE" (No dots)
+    if el.func() == heading and el.has("label") and el.label == <part> {
+       let num = counter("part").at(el.location()).first()
+       body = [PART #num. #upper(el.body)]
+       body = strong(body)
+    }
+
+    // 1. Level 1 entries (Chapters): Bold and format as "Chapter X: "
+    if el.func() == heading and el.level == 1 and not (el.has("label") and el.label == <part>) {
        if el.numbering != none {
          let num = counter(heading).at(el.location()).first()
          body = [Chapter #num: #body]
@@ -192,12 +216,33 @@
     
     // Standard TOC entry layout:
     // Use grid to strictly force side-by-side layout
+    let separator-before = none
+    let separator-after = none
+
+    // Add space before ALL Level 1 entries (Chapters and Parts)
+    // For Parts, we force a column break to start fresh.
+    // For Chapters, we mostly just want consistent rhythm.
+    if el.func() == heading and el.level == 1 {
+       if el.has("label") and el.label == <part> {
+         separator-before = colbreak(weak: true)
+       } else {
+         separator-before = v(1.5em, weak: true)
+       }
+    }
+
+    separator-before
+    
     block(link(el.location(), 
       grid(
         columns: (auto, 1fr, auto),
         gutter: 0.5em,
         body,
-        align(bottom, box(width: 1fr, repeat[ . ])),
+        // No dots for Parts
+        if el.func() == heading and el.has("label") and el.label == <part> {
+           none
+        } else {
+           align(bottom, box(width: 1fr, repeat[ . ]))
+        },
         {
            let page-num = context counter(page).at(el.location()).first()
            if el.func() == heading and el.level == 1 {
@@ -208,6 +253,8 @@
         }
       )
     ))
+    
+    separator-after
   }
 
   show heading.where(level: 1): it => {
@@ -215,25 +262,40 @@
     v(20%)
     
     set text(font: fonts.sans)
-    marginalia.header(
-      align(bottom + left)[
-        #context {
-          let eyebrow = chapter-eyebrow.get()
-          if eyebrow != none {
-            text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
-            v(-20pt)
+    
+    if it.has("label") and it.label == <part> {
+      // Part Layout
+      marginalia.header(
+        align(bottom + left, text(size: 28pt, weight: "semibold")[#it.body]),
+        align(bottom + left)[
+          #text(size: 14pt, weight: "regular")[PART] \
+          #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+             #counter("part").display()
+          ]
+        ]
+      )
+    } else {
+      // Standard Chapter Layout
+      marginalia.header(
+        align(bottom + left)[
+          #context {
+            let eyebrow = chapter-eyebrow.get()
+            if eyebrow != none {
+              text(size: 10pt, weight: "regular", tracking: 1pt, fill: black.lighten(20%))[#upper(eyebrow)]
+              v(-20pt)
+            }
           }
-        }
-        #text(size: 28pt, weight: "semibold")[#it.body]
-      ],
-      align(bottom + left)[
-         #if it.numbering != none {
-            text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
-               #counter(heading).display()
-            ]
-         }
-      ]
-    )
+          #text(size: 28pt, weight: "semibold")[#it.body]
+        ],
+        align(bottom + left)[
+           #if it.numbering != none {
+              text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+                 #counter(heading).display()
+              ]
+           }
+        ]
+      )
+    }
 
     v(20%)
   }
