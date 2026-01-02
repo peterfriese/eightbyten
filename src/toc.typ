@@ -88,3 +88,9 @@
     
     separator-after
 }
+
+// Wrapper for the main Table of Contents
+#let toc(depth: 2) = {
+  heading(level: 1, numbering: none, outlined: false)[Contents]
+  columns(2, outline(title: none, depth: depth))
+}

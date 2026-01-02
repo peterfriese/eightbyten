@@ -1,3 +1,7 @@
+#import "@preview/marginalia:0.3.1" as marginalia
+#import marginalia: note
+#import "utils.typ": tracking-figure
+
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 
 #let chapter(title, eyebrow: none, numbering: "1.", outlined: true) = {
@@ -27,4 +31,93 @@
 #let appendix-part(title) = {
   // Unnumbered part page for Appendices (no "PART n" prefix)
   [#heading(level: 1, numbering: none, supplement: "Part")[#title] <appendix-part>]
+}
+
+// Define the snippet function
+#let snippet(filename: "", info: "", body) = {
+  block(breakable: false, width: 100%, {
+    // Use marginalia note for the side content
+    note(
+      dy: 1.9em, // Vertical adjustment to align baseline
+      context {
+        let page-num = here().page()
+        // Recto (Odd) -> Margin Right -> Align Left
+        // Verso (Even) -> Margin Left -> Align Right
+        let alignment = if calc.odd(page-num) { left } else { right }
+        
+        align(alignment)[
+          #block(below: 0.3em)[#strong(filename)]
+          #if info != "" {
+            text(style: "italic", size: 0.8em, fill: luma(100))[#info]
+          }
+        ]
+      }
+    )
+    
+    // Render the body with left AND right borders
+    block(
+      stroke: (left: 1pt + luma(200), right: 1pt + luma(200)),
+      inset: (left: 1em, right: 1em, y: 0.5em),
+      width: 100%,
+      body
+    )
+  })
+}
+
+#let notefigure = marginalia.notefigure.with(
+  show-caption: (_, caption) => {
+    set text(size: 8pt)
+    if type(caption) == content and caption.has("body") {
+      caption.body
+    } else {
+      caption
+    }
+  }
+)
+
+#let design-note(title) = {
+  // Unnumbered heading visually
+  heading(level: 2, numbering: none)[Design Note: #title]
+  // Hidden figure for list generation
+  tracking-figure("design-note", title, supplement: none, numbering: none)
+}
+
+#let challenges() = {
+  // Unnumbered heading visually
+  heading(level: 2, numbering: none)[Challenges]
+  
+  // Hidden figure for list generation
+  // Use context to grab the actual Chapter number (Heading Level 1 counter)
+  context {
+    let ch-num = counter(heading).at(here()).first()
+    // Force the numbering to return the specific chapter number string
+    tracking-figure("challenge", "Challenges", supplement: "Chapter", numbering: _ => str(ch-num))
+  }
+}
+
+#let list-of-design-notes = {
+  heading(level: 1, numbering: none, outlined: false)[List of Design Notes]
+  columns(2, outline(title: none, target: figure.where(kind: "design-note")))
+}
+
+#let list-of-challenges = {
+  heading(level: 1, numbering: none, outlined: false)[List of Challenges]
+  columns(2, outline(title: none, target: figure.where(kind: "challenge")))
+}
+
+// Custom Quote/Epigraph Environment
+#let blockquote(attribution: none, body) = {
+  pad(y: 1.5em)[
+    #block[
+      #set text(style: "italic")
+      // Hanging opening quote placed to the left of the content
+      #place(dx: -0.5em)[“]#body”
+    ]
+    #if attribution != none {
+      align(right)[
+        #set text(style: "normal")
+        --- #attribution
+      ]
+    }
+  ]
 }
