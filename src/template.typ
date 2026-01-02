@@ -16,6 +16,7 @@
     mono: "IBM Plex Mono"
   ),
   book: true,
+  debug: false,
   body
 ) = {
   current-sans-font.update(fonts.sans)
@@ -74,7 +75,9 @@
     book: book,
   )
 
-  show: marginalia.show-frame
+  if debug {
+    show: marginalia.show-frame
+  }
 
   
   // Set basic text properties
