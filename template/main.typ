@@ -18,8 +18,7 @@
     sans: "IBM Plex Sans",
     mono: "IBM Plex Mono"
   ),
-  paper: "8in x 10in", 
-  // paper: "us-letter", // Uncomment to use standard paper sizes.
+  paper: "8in x 10in"
 )
 
 #include "frontmatter.typ"
