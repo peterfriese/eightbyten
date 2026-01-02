@@ -15,3 +15,12 @@
     )[])
   )
 }
+
+// Helper to determine text alignment based on page side (Recto/Verso)
+// Recto (Odd) -> Right text (Outer) / Left alignment in margin?
+// The usage varies:
+// In margins: content usually aligns towards the text block.
+// In snippets: content in margin aligns towards the text block.
+#let get-margin-align(loc) = {
+  if calc.odd(loc.page()) { left } else { right }
+}
