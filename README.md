@@ -50,7 +50,15 @@ Since this package is not yet published to the Typst Universe, you must install 
 
 ### Using the Template
 
-Once installed locally, you can use the template by creating a file that imports to `@local` or by copying the `template` directory.
+Once installed locally, you can initialize a new project using the template:
+
+```sh
+typst init @local/eightbyten my-new-book
+cd my-new-book
+typst watch
+```
+
+Alternatively, you can manually copy the `template` directory to your project.
 
 
 ## Usage
