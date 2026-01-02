@@ -17,7 +17,6 @@ uninstall-preview:
 
 thumbnails:
   typst c template/main.typ thumbnails/{n}.png --root ./ --font-path ./
-  oxipng -o 4 --strip safe --alpha thumbnails/*.png
 
 # Installs the package to @preview and compiles the template to verify it works
 verify-template: install-preview
