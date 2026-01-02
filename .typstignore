@@ -1,0 +1,7 @@
+.git
+.github
+justfile
+scripts
+thumbnails
+*.pdf
+.DS_Store
