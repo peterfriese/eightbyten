@@ -266,12 +266,18 @@
     if it.has("label") and it.label == <part> {
       // Part Layout
       marginalia.header(
-        align(bottom + left, text(size: 28pt, weight: "semibold")[#it.body]),
         align(bottom + left)[
-          #text(size: 14pt, weight: "regular")[PART] \
-          #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
+          #context { none }
+          #text(size: 28pt, weight: "semibold")[#it.body]
+        ],
+        align(bottom + left)[
+           // "PART" shouldn't affect the height/alignment of the block relative to the Title.
+           // We place it, or ensure the Number determines the baseline.
+           #v(0pt) // Anchor
+           #place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
+           #text(size: 64pt, weight: "extralight", fill: text.fill.lighten(30%))[
              #counter("part").display()
-          ]
+           ]
         ]
       )
     } else {
