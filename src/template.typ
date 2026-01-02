@@ -3,7 +3,7 @@
 #import "@preview/codly-languages:0.1.1": *
 #import "@preview/marginalia:0.3.1" as marginalia
 #import "structs.typ": chapter, part, appendix, special-appendix, appendix-part, chapter-eyebrow
-#import "layout.typ": frontmatter, dedication, backmatter, current-sans-font, chapter-page-layout
+#import "layout.typ": frontmatter, dedication, backmatter, mainmatter, current-sans-font, chapter-page-layout
 #import "headers.typ": book-header
 #import "toc.typ": toc-entry
 
@@ -14,7 +14,7 @@
   isbn: "978-X-XXXX-XXXX-X",
   printer-info: "Printed in the Cloud.",
   fonts: default-fonts,
-  paper: "us-letter",
+  paper: none,
   colors: default-colors, // Future use
   sizes: default-sizes,   // Passed to layout.typ
   book: true,
@@ -23,7 +23,12 @@
   body
 ) = {
   // Update state with current fonts/sizes so other modules can access them if needed
-  current-sans-font.update(fonts.sans)
+  let page-args = if paper != none {
+    (paper: paper)
+  } else {
+    (width: 8in, height: 10in)
+  }
+  set page(..page-args)
   
   // Conditionally initialize codly
   if codly-support {
@@ -46,7 +51,7 @@
     show raw.where(block: true): set grid(row-gutter: -2pt)
   }
 
-  set page(paper: paper)
+
   
   // 1. Generate Title Page (Recto)
   if book {
@@ -97,15 +102,17 @@
   // Initialize marginalia for Tufte-style layout
   // Book mode enables mirrored margins (recto/verso).
   // TODO: Make these configurable via options or smart logic based on paper size
+  if debug {
+    show: marginalia.show-frame
+  }
+
+  set page(..page-args)
+
   show: marginalia.setup.with(
     inner: default-margins.inner,
     outer: default-margins.outer,
     book: book,
   )
-
-  if debug {
-    show: marginalia.show-frame
-  }
 
   
   // Set basic text properties

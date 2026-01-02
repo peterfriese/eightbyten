@@ -78,6 +78,13 @@
     v(20%)
   }
 
+#let mainmatter(body) = {
+  pagebreak(to: "odd")
+  set page(numbering: "1", footer: none)
+  counter(page).update(1)
+  body
+}
+
 #let backmatter(body) = {
   // Semantic wrapper for backmatter content
   // Enforce Arabic page numbering, but suppress default footer
