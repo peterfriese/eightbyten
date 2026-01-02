@@ -86,11 +86,21 @@ Wrap your content in `frontmatter`, `main content`, and `backmatter`:
 
 ### Chapters & Parts
 
-Inside `mainmatter.typ`, start new sections with:
+Inside `mainmatter.typ`, use `#part("...")` to divide your book into major sections. Individual chapters are typically included from separate files:
 
 ```typ
-#part("Deep Dive")
-#chapter("Advanced Topics")
+// In mainmatter.typ
+#part("Foundations")
+#include "chapters/01-basics.typ"
+```
+
+And inside your chapter file (e.g., `chapters/01-basics.typ`), start with `#chapter()`:
+
+```typ
+// In chapters/01-basics.typ
+#chapter("The Basics")
+
+Here is the content of the chapter...
 ```
 
 ### Marginalia
