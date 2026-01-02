@@ -12,6 +12,7 @@
   authors: (),
   publisher: "Published by One by One",
   isbn: "978-X-XXXX-XXXX-X",
+  repository: "https://github.com/peterfriese/eightbyten",
   printer-info: "Printed in the Cloud.",
   fonts: default-fonts,
   paper: none,
@@ -23,12 +24,34 @@
   body
 ) = {
   // Update state with current fonts/sizes so other modules can access them if needed
-  let page-args = if paper != none {
+  // Parse paper argument
+  let page-args = if type(paper) == str and "x" in paper {
+    let parts = paper.split("x").map(s => eval(s.trim()))
+    (width: parts.at(0), height: parts.at(1))
+  } else if paper != none {
     (paper: paper)
   } else {
     (width: 8in, height: 10in)
   }
+
   set page(..page-args)
+
+  // Calculate margins based on page width
+  // Tufte-style ratios: Inner ~1/9, Outer ~2/9 (wide)
+  // Our defaults: inner 0.875in, outer 2.6in on 8in width
+  // Ratios: Inner ~11%, Outer ~32.5%
+  let adaptive-margins = if "width" in page-args {
+    let w = page-args.width
+    (
+      inner: (far: w * 0.123, width: 0pt, sep: 0pt),
+      outer: (far: w * 0.074, width: w * 0.221, sep: w * 0.025)
+    )
+  } else {
+    // Fallback to defaults or try to infer from standard sizes if needed?
+    // For standard sizes (e.g. "a4"), we don't have width available nicely without a lookup.
+    // We'll stick to defaults for standard sizes unless overriden.
+    default-margins
+  }
   
   // Conditionally initialize codly
   if codly-support {
@@ -71,11 +94,10 @@
        ]
      ]
      
-     // 2. Copyright Page (Verso)
-     // Use margin: 0pt as requested for full control
-     page(header: none, footer: none, margin: 0pt)[
+     // Use margin: 0pt for x/top to keep control, but auto (default) for bottom to match book
+     page(header: none, footer: none, margin: (x: 0pt, top: 0pt, bottom: auto))[
         #v(1fr)
-        #pad(left: 15%, bottom: 10%)[
+        #pad(left: 15%)[
           #set text(size: 8pt, fill: luma(100))
           *#title* \
           Copyright © #datetime.today().year() #authors.join(", ") \
@@ -83,7 +105,9 @@
           
           \
           *Fonts:* #fonts.serif, #fonts.sans, #fonts.mono \
-          *Source Code:* https://github.com/peterfriese/eightbyten \
+          #if repository != none [
+            *Source Code:* #repository \
+          ]
           *ISBN:* #isbn \
           
           \
@@ -109,8 +133,8 @@
   set page(..page-args)
 
   show: marginalia.setup.with(
-    inner: default-margins.inner,
-    outer: default-margins.outer,
+    inner: adaptive-margins.inner,
+    outer: adaptive-margins.outer,
     book: book,
   )
 

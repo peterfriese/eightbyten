@@ -124,8 +124,10 @@ The `eightbyten` function accepts several configuration parameters:
 | `title`         | `string`  | `"Eight by Ten"`    | Title of the book. |
 | `authors`       | `array`   | `()`                | List of authors. |
 | `publisher`     | `string`  | `"..."`             | Publisher name. |
+| `repository`    | `string`  | `"..."`             | URL to source code (shown on copyright page). Set to `none` to hide. |
 | `isbn`          | `string`  | `"..."`             | ISBN text. |
-| `paper`         | `string`  | `"8in x 10in"`      | Page size (e.g., "a4", "us-letter" or none for default). |
+| `printer-info`  | `content` | `"..."`             | Printer information text on copyright page. |
+| `paper`         | `string`  | `"8in x 10in"`      | Page size. Supports standard names (e.g. "a4") or custom strings (e.g. "8in x 10in", "12cm x 12cm"). |
 | `fonts`         | `dict`    | `default-fonts`     | Setup for `serif`, `sans`, and `mono`. |
 | `debug`         | `bool`    | `false`             | Show debug frames for layout. |
 | `codly-support` | `bool`    | `true`              | Enable `codly` integration. |

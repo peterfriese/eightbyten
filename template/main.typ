@@ -10,14 +10,16 @@
   book: true,
   debug: false,
   isbn: "978-0-000-00000-0",
+  repository: "https://github.com/your-username/your-repo",
+  // repository: none, // Set to none to hide the source code line
   printer-info: "Printed in the Void.",
   fonts: (
     serif: "IBM Plex Serif",
     sans: "IBM Plex Sans",
     mono: "IBM Plex Mono"
   ),
-  paper: "8in x 10in",
-  // paper: "us-letter", // Default is 8in x 10in. Uncomment to use standard paper sizes.
+  paper: "8in x 10in", 
+  // paper: "us-letter", // Uncomment to use standard paper sizes.
 )
 
 #include "frontmatter.typ"
