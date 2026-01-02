@@ -15,46 +15,11 @@
     serif: "IBM Plex Serif",
     sans: "IBM Plex Sans",
     mono: "IBM Plex Mono"
-  )
+  ),
+  paper: "8in x 10in",
+  // paper: "us-letter", // Default is 8in x 10in. Uncomment to use standard paper sizes.
 )
 
-#frontmatter[
-  #dedication[
-    To the user, who will fill these pages with great ideas.
-  ]
-  
-  #toc()
-  #pagebreak()
-  #list-of-design-notes
-  #pagebreak()
-  #list-of-challenges
-]
-
-#pagebreak()
-#counter(page).update(1)
-
-// Codly is now initialized by the template.
-// function `codly` must be imported if you want to override settings:
-#import "@preview/codly:1.3.0": codly
-// You can override settings here if needed:
-#codly(
-  zebra-fill: none,
-  display-name: false,
-  display-icon: false,
-  stroke: none,
-  breakable: false,
-)
-
-#part("The Beginning")
-
-#include "chapters/01-introduction.typ"
-
-#part("The Features")
-
-#include "chapters/02-features.typ"
-#include "chapters/03-figures.typ"
-
-#appendix-part("Appendices")
-#include "chapters/99-appendix.typ"
-
+#include "frontmatter.typ"
+#include "mainmatter.typ"
 #include "backmatter.typ"

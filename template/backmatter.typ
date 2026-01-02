@@ -1,18 +1,15 @@
-#import "@preview/eightbyten:0.1.0": *
+// Use this import when using the package from the registry:
+#import "@local/eightbyten:0.1.0": *
+
+// Or use this import when developing the package locally:
+// #import "../lib.typ": *
 
 #backmatter[
   #appendix-part("Appendices")
+  #include "chapters/99-appendix.typ"
 
-  #appendix("Install Guide")
-  Here is how you install the things you need.
-  
-  #lorem(100)
-
-  #special-appendix("Glossary")
-  Define your terms here.
-  
-  - *Typst*: A new markup-based typesetting system that is powerful and easy to learn.
-  - *EightByTen*: A book template for Typst.
+  // Bibliography would go here if you had one
+  // #bibliography("works.bib")
 
   #special-appendix("Index")
   #make-index(title: none, outlined: false)
