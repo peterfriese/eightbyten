@@ -87,11 +87,10 @@ Wrap your content in `frontmatter`, `main content`, and `backmatter`:
 ]
 
 #mainmatter[
-  #part("The Beginning")
-  #include "chapters/01-introduction.typ"
-
-  #part("The End")
-  #include "chapters/02-conclusion.typ"
+#mainmatter[
+  #include "parts/01-beginning.typ"
+  #include "parts/02-conclusion.typ"
+]
 ]
 
 #backmatter[
@@ -105,11 +104,15 @@ Wrap your content in `frontmatter`, `main content`, and `backmatter`:
 
 ### Chapters & Parts
 
-Inside the main matter, use `#part("...")` to divide your book into major sections. Individual chapters are typically included from separate files:
+Inside the main matter, include part files. Current best practice is to put each Part in its own file (e.g., `parts/01-foundations.typ`) so you can add introductory text:
 
 ```typ
+// parts/01-foundations.typ
 #part("Foundations")
-#include "chapters/01-basics.typ"
+
+This part covers the basic building blocks...
+
+#include "../chapters/01-basics.typ"
 ```
 
 And inside your chapter file (e.g., `chapters/01-basics.typ`), start with `#chapter()`:
@@ -125,6 +128,21 @@ You can also add an "eyebrow" above the chapter title:
 
 ```typ
 #chapter("Typography", eyebrow: "Design Principles")
+```
+
+### Sections & Subsections
+
+To ensure correct nesting in the PDF outline, use the provided wrapper functions instead of raw markdown signatures (like `===`):
+
+```typ
+#section("Assessment")
+This is a section (Level 3).
+
+#subsection("metrics")
+This is a subsection (Level 4).
+
+#subsubsection("Failure Modes")
+This is a sub-subsection (Level 5).
 ```
 
 ### Marginalia

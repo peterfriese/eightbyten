@@ -60,7 +60,22 @@ We use `just` as a command runner to standardize workflows.
   - *Feature*: `codly-support: boolean` allows users to opt-out if they prefer native raw blocks or another highlighter.
 - **In-dexter**: Used for generating the back-of-book index.
 
-## 7. Future Considerations
+## 7. Outline & Hierarchy
+
+To support proper nesting in the PDF outline while maintaining Tufte-style semantics, we enforce a strict heading hierarchy:
+- **Level 1**: Parts (`#part`). Unnumbered in numbering logic, but act as parent containers.
+- **Level 2**: Chapters (`#chapter`). Numbered as "1", "2", etc.
+- **Level 3**: Sections (`#section`). Numbered as "1.1", "1.2".
+- **Level 4**: Subsections (`#subsection`). Numbered as "1.1.1".
+- **Level 5**: Subsubsections (`#subsubsection`).
+
+### Smart Numbering
+We implement a custom numbering function in `template.typ` that:
+1.  Ignores Level 1 (Part) counts so Chapters start at "1" instead of "1.1".
+2.  Formats Level 2 (Chapters) to return a simple string ("1") for headers.
+3.  Formats Level 3+ (Sections) to join the counters starting from Level 2 ("1.1").
+
+## 8. Future Considerations
 
 - **Color Themes**: The infrastructure is in place (`colors` dict) but not fully utilized. Future versions will support dark mode and custom palettes.
 - **Dynamic Margins**: Currently, margins are relatively static based on paper size. We plan to make them purely calculated based on ratio.

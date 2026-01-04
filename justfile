@@ -19,5 +19,6 @@ thumbnails:
   typst c template/main.typ thumbnails/{n}.png --root ./ --font-path ./
 
 # Installs the package to @preview and compiles the template to verify it works
-verify-template: install-preview
-  typst compile --root . template/main.typ
+verify-template:
+    ./scripts/package "@local"
+    typst compile --root . template/main.typ
