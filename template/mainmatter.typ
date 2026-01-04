@@ -5,12 +5,6 @@
 // #import "../lib.typ": *
 
 #mainmatter[
-  #part("The Beginning")
-
-  #include "chapters/01-introduction.typ"
-
-  #part("The Features")
-
-  #include "chapters/02-features.typ"
-  #include "chapters/03-figures.typ"
+  #include "parts/01-beginning.typ"
+  #include "parts/02-features.typ"
 ]

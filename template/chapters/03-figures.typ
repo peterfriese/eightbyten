@@ -4,7 +4,7 @@
 
 Handling figures#index("Figures") correctly is crucial for technical books. `eightbyten` supports standard figures as well as margin figures.
 
-== Standard Figures
+#section("Standard Figures")
 
 Standard figures are placed in the main text column.
 
@@ -15,7 +15,7 @@ Standard figures are placed in the main text column.
   caption: [This is a standard figure located in the main text column.]
 )
 
-== Note Figures
+#section("Note Figures")
 
 For smaller visuals or side illustrations, use `#notefigure`. These are placed in the margin, similar to `#note`.
 

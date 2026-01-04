@@ -11,6 +11,6 @@
   // Bibliography would go here if you had one
   // #bibliography("works.bib")
 
-  #special-appendix("Index")
-  #make-index(title: none, outlined: false)
+  // #special-appendix("Index") -- Handled inside make-index now
+  #make-index(title: "Index", outlined: true)
 ]

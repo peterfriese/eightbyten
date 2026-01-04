@@ -10,7 +10,8 @@ This template uses the **EightByTen** package to create beautiful Tufte-style bo
 *   `frontmatter.typ`: Introduction, TOC, and other preliminary content.
 *   `mainmatter.typ`: Core content, usually divided into Parts and Chapters.
 *   `backmatter.typ`: Appendices, Bibliography, and Index.
-*   `chapters/`: Recommended directory for individual chapter files.
+*   `chapters/`: Individual chapter content.
+*   `parts/`: Part files which contain the `#part` heading, introductory text, and chapter includes.
 
 ## Configuration
 
@@ -32,6 +33,7 @@ In `main.typ`, the `#show: eightbyten.with(...)` rule controls the document sett
     mono: "IBM Plex Mono"
   ),
   debug: false, // Set to true to see layout frames
+  codly-support: true, // Enable/Disable code block styling
 
   // Metadata
   repository: "https://github.com/your-username/your-repo",
@@ -50,8 +52,21 @@ Wrap your content in `frontmatter`, `mainmatter`, and `backmatter`.
 ]
 
 #mainmatter[
-  #part("The Beginning")
-  #include "chapters/01-introduction.typ"
+#mainmatter[
+  #include "parts/01-beginning.typ"
+]
+```
+
+### Parts with Text
+Parts can now be defined in their own files (e.g., `parts/01-beginning.typ`) to include introductory text before the chapters:
+
+```typ
+#part("Foundations")
+
+This part introduces the core concepts...
+
+#include "../chapters/01-basics.typ"
+```
 ]
 
 #backmatter[
@@ -68,8 +83,8 @@ Use standard Typst headings.
 ```typ
 #chapter("Introduction")
 
-= Section Header
-== Subsection
+#section("Section Header")
+#subsection("Subsection")
 ```
 
 **Chapter with Eyebrow:**
@@ -77,6 +92,17 @@ You can add an "eyebrow" (superscript-like title) above the main chapter title:
 
 ```typ
 #chapter("Typography", eyebrow: "Design Principles")
+```
+
+### Appendices
+In the backmatter, use:
+
+```typ
+#appendix("My Appendix")
+// Regular numbered appendix (e.g., Appendix A)
+
+#special-appendix("Glossary")
+// Unnumbered appendix (e.g., Glossary, Index)
 ```
 
 ### Marginalia
@@ -145,6 +171,20 @@ fn main() {
   #challenges()
   1. First challenge...
   ```
+
+### Lists and Indices
+You can generate lists of the custom blocks:
+
+```typ
+#list-of-design-notes
+#list-of-challenges
+```
+
+To create an index, mark items with `#index("Term")` in the text, then generate it in the backmatter:
+
+```typ
+#make-index(title: "Index")
+```
 
 ## Compilation
 

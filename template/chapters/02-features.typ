@@ -4,13 +4,13 @@
 
 This chapter demonstrates the key features of the `eightbyten` package, including marginalia, code snippets, and special blocks.
 
-== Marginalia
+#section("Marginalia")
 
 You can add side notes using the `#note`#index("Marginalia") command. #note[This is a margin note. It's great for adding context without breaking the flow of the main text.] These notes appear in the wide margins, characteristic of the Tufte#index("Tufte") style.
 
 #lorem(50)
 
-== Code Snippets
+#section("Code Snippets")
 
 For code examples, use the `#snippet` function. It wraps the code block and adds a filename and optional info string in the margin.
 
@@ -22,7 +22,7 @@ fn main() {
 ```
 ]
 
-== Wide Blocks
+#section("Wide Blocks")
 
 Sometimes content needs more space. The `#wideblock` function allows content to span the full width of the text block plus the margin.
 
@@ -32,7 +32,7 @@ Sometimes content needs more space. The `#wideblock` function allows content to 
   ]
 )
 
-== Blockquotes
+#section("Blockquotes")
 
 You can use the `#blockquote` function to feature a quote.
 
@@ -40,7 +40,7 @@ You can use the `#blockquote` function to feature a quote.
   Simplicity is the ultimate sophistication.
 ]
 
-== Admonitions
+#section("Admonitions")
 
 You can also use special "Design Notes" and "Challenges" blocks, which are automatically collected into lists in the frontmatter.
 
