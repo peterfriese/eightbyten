@@ -46,7 +46,7 @@ Since this package is not yet published to the Typst Universe, you must install 
 3.  **Use it in your project**:
     Import the package using the `@local` namespace:
     ```typ
-    #import "@local/eightbyten:0.1.0": *
+    #import "@local/eightbyten:0.2.0": *
 
     #show: eightbyten.with(
       title: "My Awesome Book",

@@ -1,5 +1,11 @@
 #import "structs.typ": part, appendix-part, chapter-eyebrow // We need labels actually. Labels are global? No, identifiers are global in typst? <part> is a label.
 
+/// Renders a single entry in the table of contents.
+///
+/// Handles custom formatting for Parts, Chapters with eyebrows, and Appendices.
+///
+/// - fonts (dictionary): Font configuration.
+/// - it (content): The outline entry element.
 #let toc-entry(fonts, it) = {
     set text(font: fonts.sans)
     let el = it.element
@@ -96,6 +102,11 @@
 }
 
 // Wrapper for the main Table of Contents
+/// Generates the Table of Contents.
+///
+/// Wraps the standard `outline` element but applying the custom 2-column layout.
+///
+/// - depth (int): The maximum heading level to include.
 #let toc(depth: 3) = {
   heading(level: 1, numbering: none, outlined: false)[Contents]
   columns(2, outline(title: none, depth: depth))

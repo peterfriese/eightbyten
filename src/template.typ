@@ -7,6 +7,25 @@
 #import "headers.typ": book-header
 #import "toc.typ": toc-entry
 
+/// Applying the EightByTen template to the document.
+///
+/// This is the main entry point for the template. It configures the document's
+/// page properties, fonts, headers, and structural behaviors (chapters, parts).
+///
+/// - title (string): The book title.
+/// - authors (array<string>): The list of authors.
+/// - publisher (string): Publisher name.
+/// - isbn (string): ISBN identifier.
+/// - repository (string | none): URL to the source repository.
+/// - printer-info (string): Colophon printer information.
+/// - fonts (dictionary): Font families for serif, sans, and mono.
+/// - paper (string | none): Paper size description (e.g., "8in x 10in").
+/// - colors (dictionary): Theme colors (currently reserved for future use).
+/// - sizes (dictionary): Type scale sizes.
+/// - book (boolean): Whether to enforce book-style mirrored margins (recto/verso).
+/// - debug (boolean): If true, draws layout frames for debugging.
+/// - codly-support (boolean): If true, initializes specific styling for code blocks.
+/// - body (content): The content of the document.
 #let eightbyten(
   title: "Eight by Ten",
   authors: (),

@@ -1,6 +1,14 @@
 #import "@preview/marginalia:0.3.1" as marginalia
 #import "structs.typ": chapter-eyebrow
 
+/// Generates the running header for book pages.
+///
+/// Determines content based on the current page's chapter/section.
+/// Handles Recto (Odd) vs Verso (Even) pages:
+/// - Recto: Section Title + Page Number (Right aligned)
+/// - Verso: Chapter Title + Page Number (Left/Index aligned?) -> Actually header logic is side-dependent.
+///
+/// - fonts (dictionary): Font configuration.
 #let book-header(fonts) = context {
   set text(font: fonts.sans)
   let page-num = counter(page).display()

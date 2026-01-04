@@ -4,6 +4,13 @@
 
 This template uses the **EightByTen** package to create beautiful Tufte-style books in Typst. It features wide margins for sidenotes (`#note`), semantic book structure (Parts, Chapters), and automated table of contents and headers.
 
+## Source of Truth
+
+The source code in the `src/` directory is the ultimate source of truth for this package.
+All public functions in `src/structs.typ`, `src/layout.typ`, `src/template.typ`, `src/toc.typ`, and `src/headers.typ` have comprehensive documentation comments (docstrings).
+
+**AI Agents should read these files to understand the precise parameters and behavior of functions.**
+
 ## Directory Structure
 
 *   `main.typ`: The root document. Configures the package and includes content sections.
@@ -16,6 +23,7 @@ This template uses the **EightByTen** package to create beautiful Tufte-style bo
 ## Configuration
 
 In `main.typ`, the `#show: eightbyten.with(...)` rule controls the document settings.
+Default values for fonts, colors, and sizes are defined in `src/config.typ`. You can inspect this file to see the standard presets.
 
 ```typ
 #show: eightbyten.with(
@@ -180,11 +188,16 @@ You can generate lists of the custom blocks:
 #list-of-challenges
 ```
 
-To create an index, mark items with `#index("Term")` in the text, then generate it in the backmatter:
+### Indices
+To create an index:
+1.  Mark items in your text using `#index("Term")` (from `in-dexter`).
+2.  Generate the index in the backmatter using `#make-index()`.
 
 ```typ
 #make-index(title: "Index")
 ```
+
+See `src/structs.typ` for full documentation on `make-index` parameters.
 
 ## Compilation
 

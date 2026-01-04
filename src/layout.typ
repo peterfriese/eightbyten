@@ -4,6 +4,14 @@
 
 #let current-sans-font = state("current-sans-font", "IBM Plex Sans")
 
+/// Configures the page layout for Chapters, Parts, and Appendices.
+///
+/// This function is intended to be used within a `show heading` rule to applying
+/// specific page breaks, header logic, and vertical spacing for top-level structural elements.
+///
+/// - fonts (dictionary): Font configuration.
+/// - sizes (dictionary): Type size configuration.
+/// - it (content): The heading element being processed.
 #let chapter-page-layout(fonts, sizes, it) = {
     // Check if this is a Part or Appendix Part
     let is-part = (it.has("label") and (it.label == <part> or it.label == <appendix-part>))
@@ -90,6 +98,10 @@
     v(20%)
   }
 
+/// Sets up the main matter of the book (Chapters, etc.).
+///
+/// Use this wrapper to enclose the main content of your book.
+/// It resets page numbering to Arabic "1" and starts on a new odd page.
 #let mainmatter(body) = {
   pagebreak(to: "odd")
   set page(numbering: "1", footer: none)
@@ -97,6 +109,10 @@
   body
 }
 
+/// Sets up the back matter of the book (Appendices, Index).
+///
+/// Use this wrapper to enclose appendices and indices.
+/// It ensures correct page numbering logic and resets heading counters.
 #let backmatter(body) = {
   // Semantic wrapper for backmatter content
   // Enforce Arabic page numbering, but suppress default footer
@@ -109,6 +125,10 @@
 // Helper for Front Matter (TOC, Lists, etc.)
 // Sets margins for maximum space, but lets lists handle their own column layout
 // Also configures "i" (Roman) numbering and simple headers
+/// Sets up the front matter of the book (TOC, Preface, etc.).
+///
+/// Configures Roman page numbering ("i", "ii"), simpler headers,
+/// and narrower, symmetric margins suitable for frontmatter content.
 #let frontmatter(body) = {
   set page(
     numbering: "i",
@@ -130,6 +150,9 @@
 }
 
 // Dedication Page Helper
+/// Creates a Dedication page.
+///
+/// Centers content vertically and horizontally on a clean page.
 #let dedication(body) = {
   page(header: none, footer: none, margin: default-margins.frontmatter)[
     #v(1fr)
