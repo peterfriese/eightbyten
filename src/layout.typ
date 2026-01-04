@@ -35,7 +35,7 @@
              v(0pt) // Anchor
              place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
              text(size: sizes.h1-lg, weight: "extralight", fill: text.fill.lighten(30%))[
-               #counter("part").display()
+               #counter("part").display("I")
              ]
            } else {
              none
