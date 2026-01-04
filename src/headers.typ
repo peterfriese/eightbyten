@@ -4,7 +4,7 @@
 #let book-header(fonts) = context {
   set text(font: fonts.sans)
   let page-num = counter(page).display()
-  let headings = query(selector(heading.where(level: 1)))
+  let headings = query(selector(heading.where(level: 2)))
   let is-chapter-page = headings.any(h => h.location().page() == here().page())
 
   // Ensure we don't try to render headers on the very first page if it's not a chapter page (e.g. title page)
@@ -12,8 +12,8 @@
   if here().page() > 1 and not is-chapter-page {
      // We query for the nearest preceding chapter and section headings.
      // This allows us to display dynamic headers like "Chapter 2: Variables" or "2.3 Scope".
-     let current-chapter = query(selector(heading.where(level: 1)).before(here()))
-     let current-section = query(selector(heading.where(level: 2)).before(here()))
+     let current-chapter = query(selector(heading.where(level: 2)).before(here()))
+     let current-section = query(selector(heading.where(level: 3)).before(here()))
      
      if current-chapter.len() > 0 {
          let ch = current-chapter.last()
@@ -47,7 +47,8 @@
          if ch.numbering != none {
             let result = counter(heading).at(ch.location())
             let num = numbering(ch.numbering, ..result)
-            [#upper(ch.supplement) #num: #upper(ch.body)]
+            let sup = if ch.supplement == auto or ch.supplement == [Section] or ch.supplement == "Section" { "Chapter" } else { ch.supplement }
+            [#upper(sup) #num: #upper(ch.body)]
          } else {
             upper(ch.body)
          }

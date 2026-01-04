@@ -9,12 +9,17 @@
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
 
-#let chapter(title, eyebrow: none, numbering: "1.", outlined: true) = {
+#let chapter(title, eyebrow: none, numbering: auto, outlined: true) = {
   chapter-eyebrow.update(eyebrow)
-  heading(level: 1, numbering: numbering, outlined: outlined)[#title]
+  let heading-args = (level: 2, outlined: outlined)
+  if numbering != auto {
+    heading-args.insert("numbering", numbering)
+  }
+  [#heading(..heading-args)[#title] <chapter>]
 }
 
 #let part(title) = {
+  pagebreak(weak: true)
   // Reset chapter counter when starting a new part? 
   // Customarily parts might reset chapters, but user didn't ask. 
   // We'll just step the part counter.
@@ -23,17 +28,29 @@
   [#heading(level: 1, supplement: "Part", numbering: none)[#title] <part>]
 }
 
+#let section(title) = {
+  heading(level: 3)[#title]
+}
+
+#let subsection(title) = {
+  heading(level: 4)[#title]
+}
+
+#let subsubsection(title) = {
+  heading(level: 5)[#title]
+}
+
 #let appendix(title) = {
   // Appendices use Roman numbering (I, II...) per user request
   chapter-eyebrow.update(none)
-  heading(level: 1, numbering: "I", supplement: "Appendix")[#title]
+  heading(level: 2, numbering: (..nums) => numbering("I", nums.pos().last()), supplement: "Appendix")[#title]
 }
 
 #let special-appendix(title) = {
   // Special unnumbered appendices (Glossary, Index, Bibliography)
   // These should appear in TOC and have headers, but no numbering.
   chapter-eyebrow.update(none)
-  [#heading(level: 1, numbering: none, supplement: "Appendix")[#title] <special-appendix>]
+  [#heading(level: 2, numbering: none, supplement: "Appendix")[#title] <special-appendix>]
 }
 
 #let appendix-part(title) = {
@@ -83,19 +100,20 @@
 
 #let design-note(title) = {
   // Unnumbered heading visually
-  heading(level: 2, numbering: none)[Design Note: #title]
+  heading(level: 3, numbering: none)[Design Note: #title]
   // Hidden figure for list generation
   tracking-figure("design-note", title, supplement: none, numbering: none)
 }
 
 #let challenges() = {
   // Unnumbered heading visually
-  heading(level: 2, numbering: none)[Challenges]
+  heading(level: 3, numbering: none)[Challenges]
   
   // Hidden figure for list generation
-  // Use context to grab the actual Chapter number (Heading Level 1 counter)
+  // Use context to grab the actual Chapter number (Heading Level 2 counter)
   context {
-    let ch-num = counter(heading).at(here()).first()
+    let counts = counter(heading).at(here())
+    let ch-num = if counts.len() >= 2 { counts.at(1) } else { counts.last() }
     // Force the numbering to return the specific chapter number string
     tracking-figure("challenge", "Challenges", supplement: "Chapter", numbering: _ => str(ch-num))
   }

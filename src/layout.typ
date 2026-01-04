@@ -5,12 +5,21 @@
 #let current-sans-font = state("current-sans-font", "IBM Plex Sans")
 
 #let chapter-page-layout(fonts, sizes, it) = {
+    // Check if this is a Part or Appendix Part
+    let is-part = (it.has("label") and (it.label == <part> or it.label == <appendix-part>))
+
     pagebreak(to: "odd")
+    
+    // Apply page settings BEFORE any content to avoid forcing an extra page break
+    if is-part {
+      set page(header: none, footer: none)
+    }
+    
     v(20%)
     
     set text(font: fonts.sans)
     
-    if (it.has("label") and (it.label == <part> or it.label == <appendix-part>)) {
+    if is-part {
       // Part / Appendix Part Layout
       marginalia.header(
         align(bottom + left)[
@@ -20,37 +29,40 @@
         align(bottom + left)[
            // "PART" shouldn't affect the height/alignment of the block relative to the Title.
            // We place it, or ensure the Number determines the baseline.
-           // Only show "PART" label and number if it is a numbered Part (not Appendix Part)
-           #if it.numbering != none and it.label == <part> {
+           // Only show "PART" label and number if it is a Part (not Appendix Part)
+           // We rely on the label <part> being generic for numbered parts.
+           #if it.label == <part> {
              v(0pt) // Anchor
              place(top + left, dy: -20pt)[#text(size: 14pt, weight: "regular")[PART]]
              text(size: sizes.h1-lg, weight: "extralight", fill: text.fill.lighten(30%))[
                #counter("part").display()
              ]
            } else {
-             // For Appendix Part (Unnumbered), just empty space on the right?
-             // Or maybe we want the "Appendices" title to span? 
-             // Current logic keeps it in the left marginalia block, which is distinct.
              none
            }
         ]
       )
-    } else if (it.has("supplement") and it.supplement == "Appendix") or (it.has("label") and it.label == <special-appendix>) {
+    } else if (it.has("supplement") and (it.supplement == "Appendix" or it.supplement == [Appendix] or it.supplement == [Chapter])) or (it.has("label") and it.label == <special-appendix>) {
       // Appendix Layout (Regular & Special)
       // Goal: Title on Left. Optional "Appendix I" eyebrow on Left. NO Right Margin Number.
       marginalia.header(
         align(bottom + left)[
-          #context {
-             // For Regular Numbered Appendices, render "Appendix I" as eyebrow
-             if it.numbering != none {
-                let num = counter(heading).display(it.numbering)
-                text(size: 14pt, weight: "regular", fill: black.lighten(20%))[Appendix #num]
-                v(0.5em) // Spacing between eyebrow and title
-             }
-          }
           #text(size: sizes.h1, weight: "semibold")[#it.body]
         ],
-        none // Suppress right margin content completely
+        align(bottom + left)[
+           #context {
+             // For Regular Numbered Appendices (not Reference/Special), render "I" in right margin
+             // Identify by EXCLUSION: It's an Appendix, but NOT special.
+             if not (it.has("label") and it.label == <special-appendix>) {
+                let counts = counter(heading).at(here())
+                let num = numbering((..nums) => numbering("I", nums.pos().last()), ..counts)
+                
+                text(size: sizes.h1-lg, weight: "extralight", fill: text.fill.lighten(30%))[
+                   #num
+                ]
+             }
+           }
+        ]
       )
     } else {
       // Standard Chapter Layout

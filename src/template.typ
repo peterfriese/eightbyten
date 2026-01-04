@@ -146,12 +146,37 @@
   show raw: set text(font: fonts.mono)
   
   set par(justify: true)
-  set heading(numbering: "1.1")
+  set par(justify: true)
+  // Smart Numbering:
+  // L1 (Part) -> Ignored (handled by #part manually)
+  // L2 (Chapter) -> "1."
+  // L3 (Section) -> "1.1"
+  set heading(numbering: (..nums) => {
+    let vals = nums.pos()
+    if vals.len() == 1 { return none } // Part (L1)
+    if vals.len() == 2 { return str(vals.last()) } // Chapter (L2)
+    if vals.len() > 2 { 
+       return vals.slice(1).map(str).join(".") 
+    } // Section (L3+)
+  })
+
+  // Unified Heading Rule: Demotion + Layout
+  // We must handle everything in one rule to ensure the "Magic Switch" applies before layout rules.
+  show heading: it => {
+    // 2. Layout Logic
+    // Only apply special page layouts to Parts (L1) and Chapters (L2)
+    if it.level == 1 {
+       chapter-page-layout(fonts, sizes, it)
+    } else if it.level == 2 {
+       chapter-page-layout(fonts, sizes, it)
+    } else {
+       // Default rendering for Sections (L3), Subsections (L4), etc.
+       it
+    }
+  }
 
   // TOC customization
   show outline.entry: it => toc-entry(fonts, it)
-
-  show heading.where(level: 1): it => chapter-page-layout(fonts, sizes, it)
   
   // Just show the body
   body
