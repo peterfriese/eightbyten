@@ -15,34 +15,36 @@ echo "Installing fonts to $FONT_DIR..."
   for font_name in "$@"; do
   echo "Processing $font_name..."
   
-  # Convert font name to ID: lowercase, replace spaces/plus with hyphens
-  FONT_ID=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr '+' '-' | tr ' ' '-')
+  # Normalize names for GitHub structure
+  # Directory: lowercase, no spaces (e.g., "ibmplexmono")
+  FONT_DIR_NAME=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr -d ' ' | tr -d '+')
+  # File Prefix: Title Case, no spaces (e.g., "IBMPlexMono")
+  # Simple heuristic: remove spaces/plus signs. (User input "IBM Plex Mono" -> "IBMPlexMono")
+  FONT_FILE_PREFIX=$(echo "$font_name" | tr -d ' ' | tr -d '+')
   
-  # Use google-webfonts-helper API which provides reliable zip downloads
-  DOWNLOAD_URL="https://gwfh.mranftl.com/api/fonts/$FONT_ID?download=zip&subsets=latin,latin-ext"
+  GITHUB_BASE="https://raw.githubusercontent.com/google/fonts/main/ofl/$FONT_DIR_NAME"
   
-  TMP_DIR=$(mktemp -d)
-  ZIP_FILE="$TMP_DIR/font.zip"
+  # Common weights/styles to try
+  VARIANTS=("Regular" "Bold" "Italic" "BoldItalic" "Medium" "Light")
   
-  echo "  Downloading from $DOWNLOAD_URL..."
-  if curl -sL -o "$ZIP_FILE" "$DOWNLOAD_URL"; then
-      if unzip -t "$ZIP_FILE" &>/dev/null; then
-          echo "  Extracting..."
-          unzip -q -o "$ZIP_FILE" -d "$TMP_DIR"
-          
-          # Install true type and open type fonts
-          find "$TMP_DIR" -name "*.ttf" -o -name "*.otf" -o -name "*.woff2" | while read -r file; do
-             cp "$file" "$FONT_DIR/"
-          done
-          echo "  Successfully installed $font_name"
-      else
-          echo "  Error: Could not download $font_name (ID: $FONT_ID). Check if the font ID is correct."
+  INSTALLED_COUNT=0
+  
+  for variant in "${VARIANTS[@]}"; do
+      URL="$GITHUB_BASE/$FONT_FILE_PREFIX-$variant.ttf"
+      TARGET_FILE="$FONT_DIR/$FONT_FILE_PREFIX-$variant.ttf"
+      
+      # echo "  Checking $variant..."
+      if curl -sfL -o "$TARGET_FILE" "$URL"; then
+          echo "  Downloaded $variant"
+          ((INSTALLED_COUNT++))
       fi
-  else
-      echo "  Error: Download failed."
-  fi
+  done
   
-  rm -rf "$TMP_DIR"
+  if [ $INSTALLED_COUNT -eq 0 ]; then
+      echo "  Warning: No fonts found for $font_name at $GITHUB_BASE. (Check naming or license folder)"
+  else
+      echo "  Successfully installed $INSTALLED_COUNT variants of $font_name"
+  fi
 done
 
 echo "Done."
