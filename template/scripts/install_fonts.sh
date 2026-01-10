@@ -120,10 +120,13 @@ for font_name in "$@"; do
     
     if [[ "$clean_name" == "IBM Plex"* ]]; then
         install_ibm_font "$clean_name"
-    elif [[ "$clean_name" == "SF Pro"* ]] || [[ "$clean_name" == "San Francisco"* ]]; then
+    elif [[ "$clean_name" == "SF Pro"* ]] || [[ "$clean_name" == "San Francisco"* ]] || [[ "$clean_name" == "SF Mono"* ]] || [[ "$clean_name" == "New York"* ]]; then
         echo "Processing $clean_name..."
-        echo "  Warning: Apple San Francisco fonts cannot be automatically downloaded due to license restrictions."
-        echo "  Please download specific files manually."
+        echo "  [Manual Action Required]"
+        echo "  Apple fonts ($clean_name) cannot be automatically downloaded due to license restrictions."
+        echo "  1. Download them from: https://developer.apple.com/fonts/"
+        echo "  2. Install them manually (double-click .dmg and install)."
+        echo "  3. Typst will detect them if they are in your system Fonts."
     else
         install_google_font "$clean_name"
     fi

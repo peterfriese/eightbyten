@@ -17,6 +17,10 @@
     serif: "IBM Plex Serif",
     sans: "IBM Plex Sans",
     mono: "IBM Plex Mono"
+    // To use Apple fonts (requires manual installation via `just install-fonts` instructions):
+    // serif: "New York",
+    // sans: "SF Pro",
+    // mono: "SF Mono"
   ),
   paper: "8in x 10in"
 )
