@@ -58,61 +58,79 @@ install_ibm_font() {
   echo "  Installed files for $font_name."
 }
 
-install_google_font() {
+install_apple_font() {
   local font_name=$1
-  echo "Processing $font_name (Source: Google Fonts GitHub)..."
   
-  # Normalize names for GitHub structure
-  # Directory: lowercase, no spaces (e.g., "ibmplexmono")
-  local font_dir_name=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr -d ' ' | tr -d '+')
-  # File Prefix: Title Case, no spaces (e.g., "IBMPlexMono")
-  local font_file_prefix=$(echo "$font_name" | tr -d ' ' | tr -d '+')
-  
-  local github_base="https://raw.githubusercontent.com/google/fonts/main/ofl/$font_dir_name"
-  
-  # Common weights/styles to try (Static fonts)
-  local variants=("Regular" "Bold" "Italic" "BoldItalic" "Medium" "Light")
-  local installed_count=0
-  
-  for variant in "${variants[@]}"; do
-      local url="$github_base/$font_file_prefix-$variant.ttf"
-      local target_file="$FONT_DIR/$font_file_prefix-$variant.ttf"
-      
-      if curl -sfL -o "$target_file" "$url"; then
-          echo "  Downloaded $variant"
-          ((installed_count++))
-      fi
-  done
-  
-  # Fallback: Check for Variable Fonts (VF)
-  if [ $installed_count -eq 0 ]; then
-      local vf_patterns=(
-          "${font_file_prefix}[wght].ttf"
-          "${font_file_prefix}[wdth,wght].ttf"
-          "${font_file_prefix}-Italic[wght].ttf"
-          "${font_file_prefix}-Italic[wdth,wght].ttf"
-          "${font_file_prefix}-Roman[wght].ttf"
-          "${font_file_prefix}-Roman[wdth,wght].ttf"
-      )
-      
-      for vf_file in "${vf_patterns[@]}"; do
-          local url="$github_base/$vf_file"
-          local target_file="$FONT_DIR/$vf_file"
-          
-          if curl -sfL -g -o "$target_file" "$url"; then
-              echo "  Downloaded Variable Font: $vf_file"
-              ((installed_count++))
-          fi
-      done
+  if [[ "$OSTYPE" != "darwin"* ]]; then
+     echo "  Warning: Automated Apple font installation is only supported on macOS."
+     echo "  Please download manually from https://developer.apple.com/fonts/"
+     return 0
   fi
-  
-  if [ $installed_count -eq 0 ]; then
-      echo "  Warning: No fonts found for $font_name at $github_base."
-  else
-      echo "  Successfully installed $installed_count variants/files of $font_name"
-  fi
-}
 
+  echo "Processing $font_name (Source: Apple Developer)..."
+  
+  local dmg_url=""
+  if [[ "$font_name" == *"SF Pro"* ]] || [[ "$font_name" == *"San Francisco"* ]]; then
+      dmg_url="https://devimages-cdn.apple.com/design/resources/download/SF-Pro.dmg"
+  elif [[ "$font_name" == *"New York"* ]]; then
+      dmg_url="https://devimages-cdn.apple.com/design/resources/download/NY.dmg"
+  elif [[ "$font_name" == *"SF Mono"* ]]; then
+      dmg_url="https://devimages-cdn.apple.com/design/resources/download/SF-Mono.dmg"
+  else
+      echo "  Warning: Unknown Apple font $font_name."
+      return 1
+  fi
+  
+  local tmp_dir=$(mktemp -d)
+  local dmg_file="$tmp_dir/font.dmg"
+  
+  echo "  Downloading from $dmg_url..."
+  if ! curl -sL -o "$dmg_file" "$dmg_url"; then
+      echo "  Error: Download failed."
+      rm -rf "$tmp_dir"
+      return 1
+  fi
+  
+  echo "  Mounting DMG..."
+  # Mount and capture the mount point (tail -1 handles potentially noisy output, but usually mount point is last)
+  # -nobrowse: don't show in Finder
+  # -noverify: skip verification for speed
+  # -noautoopen: don't open window
+  local mount_info=$(hdiutil attach -nobrowse -noverify -noautoopen "$dmg_file")
+  local mount_point=$(echo "$mount_info" | grep "/Volumes/" | awk -F'\t' '{print $3}')
+  
+  if [ -z "$mount_point" ]; then
+      echo "  Error: Failed to mount DMG."
+      rm -rf "$tmp_dir"
+      return 1
+  fi
+  
+  # Find pkg file
+  local pkg_file=$(find "$mount_point" -name "*.pkg" -maxdepth 1 | head -n 1)
+  
+  if [ -n "$pkg_file" ]; then
+      echo "  Extracting package $(basename "$pkg_file")..."
+      # Expand the package, including payload
+      if pkgutil --expand-full "$pkg_file" "$tmp_dir/expanded_pkg"; then
+           # Copy fonts
+           # Usually in Payload/Library/Fonts
+           echo "  Copying fonts..."
+           local count=0
+           find "$tmp_dir/expanded_pkg" -name "*.otf" -o -name "*.ttf" | while read -r file; do
+               cp "$file" "$FONT_DIR/"
+           done
+           echo "  Installed Apple fonts."
+      else
+          echo "  Error: Failed to expand package."
+      fi
+  else
+      echo "  Error: No .pkg file found in DMG."
+  fi
+  
+  # Cleanup
+  hdiutil detach "$mount_point" -quiet -force
+  rm -rf "$tmp_dir"
+}
 
 for font_name in "$@"; do
     # Replace + with space for consistent handling if passed from CLI
@@ -121,12 +139,7 @@ for font_name in "$@"; do
     if [[ "$clean_name" == "IBM Plex"* ]]; then
         install_ibm_font "$clean_name"
     elif [[ "$clean_name" == "SF Pro"* ]] || [[ "$clean_name" == "San Francisco"* ]] || [[ "$clean_name" == "SF Mono"* ]] || [[ "$clean_name" == "New York"* ]]; then
-        echo "Processing $clean_name..."
-        echo "  [Manual Action Required]"
-        echo "  Apple fonts ($clean_name) cannot be automatically downloaded due to license restrictions."
-        echo "  1. Download them from: https://developer.apple.com/fonts/"
-        echo "  2. Install them manually (double-click .dmg and install)."
-        echo "  3. Typst will detect them if they are in your system Fonts."
+        install_apple_font "$clean_name"
     else
         install_google_font "$clean_name"
     fi
