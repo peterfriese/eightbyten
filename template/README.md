@@ -20,6 +20,19 @@ just install
 
 ### Compilation
 
+You can use `just` to build and watch your project (recommended), or run raw Typst commands.
+
+**Using Just** (Recommended):
+
+```sh
+just build      # Compile the book
+just watch      # Watch for changes
+just open       # Open the PDF
+just clean      # Remove generated PDF
+```
+
+**Using Typst directly**:
+
 To compile your book:
 
 ```sh

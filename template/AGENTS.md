@@ -258,5 +258,9 @@ See `src/structs.typ` for full documentation on `make-index` parameters.
 
 ## Compilation
 
-To compile the book:
+To compile the book, use the provided `justfile` (recommended):
+*   `just build`: Compiles `main.typ` to `main.pdf`.
+*   `just watch`: Watches for changes and continuously recompiles.
+
+Alternatively, use the raw CLI:
 `typst compile main.typ`
