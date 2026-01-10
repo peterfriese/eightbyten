@@ -92,7 +92,7 @@ done
 
 TARGET="${TARGET:?}/${PKG_PREFIX:?}/${VERSION:?}"
 echo "Packaged to: $TARGET"
-if rm -r "${TARGET:?}" 2>/dev/null; then
+if rm -rf "${TARGET:?}" 2>/dev/null; then
   echo "Overwriting existing version."
 fi
 mkdir -p "$TARGET"
