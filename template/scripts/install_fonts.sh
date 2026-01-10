@@ -132,6 +132,36 @@ install_apple_font() {
   rm -rf "$tmp_dir"
 }
 
+install_adobe_font() {
+  local font_name=$1
+  echo "Processing $font_name (Source: Adobe GitHub Release)..."
+  
+  # specific URL for Source Code Pro static TTFs
+  local zip_url="https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u/1.062R-i/1.026R-vf/TTF-source-code-pro-2.042R-u_1.062R-i.zip"
+  
+  local tmp_dir=$(mktemp -d)
+  local zip_file="$tmp_dir/adobe_font.zip"
+  
+  echo "  Downloading from Adobe GitHub..."
+  if curl -sL -o "$zip_file" "$zip_url"; then
+      echo "  Extracting..."
+      unzip -q -o "$zip_file" -d "$tmp_dir"
+      
+      echo "  Copying fonts..."
+      find "$tmp_dir" -name "*.ttf" | while read -r file; do
+          cp "$file" "$FONT_DIR/"
+      done
+      
+      echo "  Installed Adobe fonts."
+  else
+      echo "  Error: Failed to download Adobe font zip."
+      rm -rf "$tmp_dir"
+      return 1
+  fi
+  
+  rm -rf "$tmp_dir"
+}
+
 for font_name in "$@"; do
     # Replace + with space for consistent handling if passed from CLI
     clean_name="${font_name//+/ }"
@@ -140,6 +170,8 @@ for font_name in "$@"; do
         install_ibm_font "$clean_name"
     elif [[ "$clean_name" == "SF Pro"* ]] || [[ "$clean_name" == "San Francisco"* ]] || [[ "$clean_name" == "SF Mono"* ]] || [[ "$clean_name" == "New York"* ]]; then
         install_apple_font "$clean_name"
+    elif [[ "$clean_name" == "Source Code Pro"* ]]; then
+        install_adobe_font "$clean_name"
     else
         install_google_font "$clean_name"
     fi
