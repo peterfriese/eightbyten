@@ -18,6 +18,12 @@ If you are using this template from a local clone of the package repository, ens
 just install
 ```
 
+To install the required fonts locally (into a `fonts/` folder):
+
+```sh
+just install-fonts
+```
+
 ### Compilation
 
 You can use `just` to build and watch your project (recommended), or run raw Typst commands.
@@ -36,13 +42,13 @@ just clean      # Remove generated PDF
 To compile your book:
 
 ```sh
-typst compile main.typ
+typst compile main.typ --font-path fonts
 ```
 
 To watch for changes and automatically recompile:
 
 ```sh
-typst watch main.typ
+typst watch main.typ --font-path fonts
 ```
 
 ## Project Structure

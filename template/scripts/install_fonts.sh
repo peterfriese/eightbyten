@@ -4,16 +4,11 @@ set -e
 # Font Installation Script
 # Downloads specified font families from Google Fonts and installs them.
 
-# Determine Font Directory based on OS
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  FONT_DIR="$HOME/Library/Fonts"
-elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-  FONT_DIR="$HOME/.local/share/fonts"
-  mkdir -p "$FONT_DIR"
-else
-  echo "Unsupported OS: $OSTYPE"
-  exit 1
-fi
+# Font Installation Script
+# Downloads specified font families into a local 'fonts' directory.
+
+FONT_DIR="./fonts"
+mkdir -p "$FONT_DIR"
 
 echo "Installing fonts to $FONT_DIR..."
 
@@ -49,11 +44,5 @@ echo "Installing fonts to $FONT_DIR..."
   
   rm -rf "$TMP_DIR"
 done
-
-# Refresh font cache on Linux
-if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-  echo "Refreshing font cache..."
-  fc-cache -f
-fi
 
 echo "Done."

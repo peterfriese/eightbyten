@@ -261,6 +261,7 @@ See `src/structs.typ` for full documentation on `make-index` parameters.
 To compile the book, use the provided `justfile` (recommended):
 *   `just build`: Compiles `main.typ` to `main.pdf`.
 *   `just watch`: Watches for changes and continuously recompiles.
+*   `just install-fonts`: Downloads configured fonts to the local `fonts/` directory.
 
 Alternatively, use the raw CLI:
 `typst compile main.typ`
