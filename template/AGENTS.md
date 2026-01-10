@@ -95,7 +95,7 @@ Default values for fonts, colors, and sizes are defined in `src/config.typ`. You
   fonts: (
     serif: "IBM Plex Serif",
     sans: "IBM Plex Sans",
-    mono: "IBM Plex Mono"
+    mono: "Source Code Pro"
   ),
   debug: false, // Set to true to see layout frames
   codly-support: true, // Enable/Disable code block styling
@@ -261,7 +261,7 @@ See `src/structs.typ` for full documentation on `make-index` parameters.
 To compile the book, use the provided `justfile` (recommended):
 *   `just build`: Compiles `main.typ` to `main.pdf`.
 *   `just watch`: Watches for changes and continuously recompiles.
-*   `just install-fonts`: Downloads configured fonts to the local `fonts/` directory.
+*   `just install-fonts`: Downloads configured fonts to the local `fonts/` directory. Supports Google Fonts, IBM Plex (from Release), and Apple Fonts (automated on macOS).
 
 Alternatively, use the raw CLI:
 `typst compile main.typ`

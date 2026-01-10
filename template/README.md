@@ -7,7 +7,15 @@ Welcome to the **EightByTen** book template! This template is designed to help y
 ### Prerequisites
 
 1.  **Typst**: Make sure you have Typst installed. [Get Typst](https://typst.app).
-2.  **Fonts**: The default configuration uses the **IBM Plex** family (Plex Serif, Plex Sans, Plex Mono). Ensure these are installed on your system, or configure different fonts in `main.typ`.
+  // ...
+  fonts: (
+    serif: "IBM Plex Serif",
+    sans: "IBM Plex Sans",
+    mono: "Source Code Pro" 
+    // Or for Apple style:
+    // serif: "New York", sans: "SF Pro", mono: "SF Mono"
+  ),
+  // ...
 
 ### Installation
 
@@ -21,8 +29,15 @@ just install
 To install the required fonts locally (into a `fonts/` folder):
 
 ```sh
-just install-fonts
+just install-fonts                  # Install default fonts (IBM Plex + Source Code Pro)
+just install-fonts "SF Pro"         # Get instructions for Apple Fonts
 ```
+
+Only official sources are used:
+*   **IBM Plex**: Official GitHub Release (Static TTF).
+*   **Source Code Pro**: Official Adobe GitHub Release (Static TTF).
+*   **Google Fonts**: Official GitHub Repository.
+*   **Apple Fonts**: Automated installation on macOS (from Apple Developer CDN); manual instructions otherwise.
 
 ### Compilation
 
