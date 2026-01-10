@@ -4,12 +4,52 @@
 
 This template uses the **EightByTen** package to create beautiful Tufte-style books in Typst. It features wide margins for sidenotes (`#note`), semantic book structure (Parts, Chapters), and automated table of contents and headers.
 
-## Source of Truth
+## Package API
 
-The source code in the `src/` directory is the ultimate source of truth for this package.
-All public functions in `src/structs.typ`, `src/layout.typ`, `src/template.typ`, `src/toc.typ`, and `src/headers.typ` have comprehensive documentation comments (docstrings).
+Since the package source code is not directly accessible when using the template, use this reference for available functions and parameters.
 
-**AI Agents should read these files to understand the precise parameters and behavior of functions.**
+### Configuration (`eightbyten`)
+The main show rule that configures the document.
+
+*   `title` (string): The book title.
+*   `authors` (array<string>): List of author names.
+*   `publisher` (string): Publisher name.
+*   `isbn` (string): ISBN identifier.
+*   `book` (boolean): `true` enables mirrored margins (recto/verso) for printing.
+*   `paper` (string): Paper size, e.g., "8in x 10in", "us-letter". Defaults to 8x10.
+*   `fonts` (dictionary): Font families. Defaults to IBM Plex suite.
+    *   `serif`: Body text.
+    *   `sans`: Headings and UI.
+    *   `mono`: Code blocks.
+*   `debug` (boolean): Draws layout frames for debugging margins.
+*   `codly-support` (boolean): Enables beautiful code block styling.
+
+### Structure
+
+*   `#part(title)`: Starts a new Part (Level 1). Resets the page logic.
+*   `#chapter(title, eyebrow: none)`: Starts a new Chapter (Level 2).
+    *   `eyebrow`: Optional superscript-like text above the title.
+*   `#section(title)`: Level 3 heading.
+*   `#subsection(title)`: Level 4 heading.
+*   `#appendix(title)`: Starts a numbered Appendix (A, B, C...).
+*   `#special-appendix(title)`: Starts an unnumbered section in the backmatter (e.g., Bibliography, Index).
+*   `#appendix-part(title)`: A Part divider specifically for the Appendices section.
+
+### Content Blocks
+
+*   `#note(content)`: Places content in the wide margin (sidenote).
+*   `#notefigure(content, caption: ...)`: Places a figure in the wide margin.
+*   `#wideblock(content)`: A block that spans the full width (main column + margin).
+*   #snippet(filename: "name", info: "desc", body)`: A code block with a filename label in the margin.
+*   `#design-note(title)`: A tracked note about design decisions.
+*   `#challenges()`: A specific block listing challenges for the current chapter.
+*   `#blockquote(attribution: "Author", body)`: A styled blockquote with optional attribution.
+
+### Indices
+
+*   `#make-index(title: "Index")`: Generates the index from `#index()` markers.
+*   `#list-of-design-notes`: Generates a list of all design notes.
+*   `#list-of-challenges`: Generates a list of all challenges.
 
 ## Directory Structure
 
@@ -17,8 +57,8 @@ All public functions in `src/structs.typ`, `src/layout.typ`, `src/template.typ`,
 *   `frontmatter.typ`: Introduction, TOC, and other preliminary content.
 *   `mainmatter.typ`: Core content, usually divided into Parts and Chapters.
 *   `backmatter.typ`: Appendices, Bibliography, and Index.
-*   `chapters/`: Individual chapter content.
-*   `parts/`: Part files which contain the `#part` heading, introductory text, and chapter includes.
+*   `chapters/`: Individual chapter content files.
+*   `parts/`: Part files (optional, for parts with intro text).
 
 ## Configuration
 
