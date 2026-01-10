@@ -28,6 +28,17 @@ The main show rule that configures the document.
 ### Structure
 
 *   `#frontmatter[body]`, `#mainmatter[body]`, `#backmatter[body]`: **Required** semantic wrappers for the document sections. They handle page numbering (Roman/Arabic) and headers.
+
+> [!IMPORTANT]
+> **Avoid Standard Headings for Structure**
+> Do **not** use standard Typst heading syntax (e.g., `= Part`, `== Chapter`) for top-level structural elements.
+> You **MUST** use the provided wrapper functions (`#part`, `#chapter`, `#appendix`) because they manage essential internal state such as:
+> *   Resetting counters and page logic.
+> *   Managing "eyebrow" text.
+> *   Setting specific labels that drive the Tufte layout headers and footers.
+>
+> You *may* use standard headings (`=== Section`, `==== Subsection`) for content *within* a chapter if you prefer, as `#section` and `#subsection` are simple wrappers.
+
 *   `#dedication(content)`: Creates a vertically and horizontally centered dedication page (use inside `#frontmatter`).
 *   `#part(title)`: Starts a new Part (Level 1). Resets the page logic.
 *   `#chapter(title, eyebrow: none, numbering: auto, outlined: true)`: Starts a new Chapter (Level 2).
