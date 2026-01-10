@@ -17,30 +17,31 @@ fi
 
 echo "Installing fonts to $FONT_DIR..."
 
-for font_name in "$@"; do
+  for font_name in "$@"; do
   echo "Processing $font_name..."
   
-  # Format font name for URL (replace spaces with +)
-  URL_NAME="${font_name// /+}"
-  DOWNLOAD_URL="https://fonts.google.com/download?family=$URL_NAME"
+  # Convert font name to ID: lowercase, replace spaces/plus with hyphens
+  FONT_ID=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr '+' '-' | tr ' ' '-')
+  
+  # Use google-webfonts-helper API which provides reliable zip downloads
+  DOWNLOAD_URL="https://gwfh.mranftl.com/api/fonts/$FONT_ID?download=zip&subsets=latin,latin-ext"
   
   TMP_DIR=$(mktemp -d)
   ZIP_FILE="$TMP_DIR/font.zip"
   
   echo "  Downloading from $DOWNLOAD_URL..."
   if curl -sL -o "$ZIP_FILE" "$DOWNLOAD_URL"; then
-      # Check if file is a valid zip (Google Fonts returns HTML error page if not found)
       if unzip -t "$ZIP_FILE" &>/dev/null; then
           echo "  Extracting..."
           unzip -q -o "$ZIP_FILE" -d "$TMP_DIR"
           
-          # Install TTF and OTF files
-          find "$TMP_DIR" -name "*.ttf" -o -name "*.otf" | while read -r file; do
+          # Install true type and open type fonts
+          find "$TMP_DIR" -name "*.ttf" -o -name "*.otf" -o -name "*.woff2" | while read -r file; do
              cp "$file" "$FONT_DIR/"
           done
           echo "  Successfully installed $font_name"
       else
-          echo "  Error: Could not download $font_name. Check spelling or availability on Google Fonts."
+          echo "  Error: Could not download $font_name (ID: $FONT_ID). Check if the font ID is correct."
       fi
   else
       echo "  Error: Download failed."
