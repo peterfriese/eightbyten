@@ -24,7 +24,7 @@ echo "Installing fonts to $FONT_DIR..."
   
   GITHUB_BASE="https://raw.githubusercontent.com/google/fonts/main/ofl/$FONT_DIR_NAME"
   
-  # Common weights/styles to try
+  # Common weights/styles to try (Static fonts)
   VARIANTS=("Regular" "Bold" "Italic" "BoldItalic" "Medium" "Light")
   
   INSTALLED_COUNT=0
@@ -33,17 +33,42 @@ echo "Installing fonts to $FONT_DIR..."
       URL="$GITHUB_BASE/$FONT_FILE_PREFIX-$variant.ttf"
       TARGET_FILE="$FONT_DIR/$FONT_FILE_PREFIX-$variant.ttf"
       
-      # echo "  Checking $variant..."
       if curl -sfL -o "$TARGET_FILE" "$URL"; then
           echo "  Downloaded $variant"
           ((INSTALLED_COUNT++))
       fi
   done
   
+  # Fallback: Check for Variable Fonts (VF) if no static fonts found or generally try them
+  # Common VF patterns: Name[wght].ttf, Name[wdth,wght].ttf
+  if [ $INSTALLED_COUNT -eq 0 ]; then
+      # echo "  Checking for variable fonts..."
+      VF_PATTERNS=(
+          "${FONT_FILE_PREFIX}[wght].ttf"
+          "${FONT_FILE_PREFIX}[wdth,wght].ttf"
+          "${FONT_FILE_PREFIX}-Italic[wght].ttf"
+          "${FONT_FILE_PREFIX}-Italic[wdth,wght].ttf"
+          "${FONT_FILE_PREFIX}-Roman[wght].ttf"
+          "${FONT_FILE_PREFIX}-Roman[wdth,wght].ttf"
+      )
+      
+      for vf_file in "${VF_PATTERNS[@]}"; do
+          # Create URL with encoded brackets for curl compatibility if needed, 
+          # but curl -g (globoff) is safer.
+          URL="$GITHUB_BASE/$vf_file"
+          TARGET_FILE="$FONT_DIR/$vf_file"
+          
+          if curl -sfL -g -o "$TARGET_FILE" "$URL"; then
+              echo "  Downloaded Variable Font: $vf_file"
+              ((INSTALLED_COUNT++))
+          fi
+      done
+  fi
+  
   if [ $INSTALLED_COUNT -eq 0 ]; then
       echo "  Warning: No fonts found for $font_name at $GITHUB_BASE. (Check naming or license folder)"
   else
-      echo "  Successfully installed $INSTALLED_COUNT variants of $font_name"
+      echo "  Successfully installed $INSTALLED_COUNT variants/files of $font_name"
   fi
 done
 
