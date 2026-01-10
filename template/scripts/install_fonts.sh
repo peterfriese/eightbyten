@@ -2,74 +2,136 @@
 set -e
 
 # Font Installation Script
-# Downloads specified font families from Google Fonts and installs them.
-
-# Font Installation Script
+# Downloads specified font families from Google Fonts and installs them.# Font Installation Script
 # Downloads specified font families into a local 'fonts' directory.
+# Supports:
+# - IBM Plex fonts (from official GitHub release)
+# - Google Fonts (from official GitHub repository)
 
 FONT_DIR="./fonts"
 mkdir -p "$FONT_DIR"
 
 echo "Installing fonts to $FONT_DIR..."
 
-  for font_name in "$@"; do
-  echo "Processing $font_name..."
+IBM_ZIP_URL="https://github.com/IBM/plex/releases/download/v6.4.0/TrueType.zip"
+IBM_TMP_DIR=""
+
+install_ibm_font() {
+  local font_name=$1
+  echo "Processing $font_name (Source: IBM GitHub Release)..."
+  
+  # Lazy download of the IBM Plex zip
+  if [ -z "$IBM_TMP_DIR" ]; then
+      IBM_TMP_DIR=$(mktemp -d)
+      echo "  Downloading IBM Plex suite (v6.4.0)... help, this might take a moment."
+      local zip_file="$IBM_TMP_DIR/ibm_plex.zip"
+      if curl -sL -o "$zip_file" "$IBM_ZIP_URL"; then
+          echo "  Extracting..."
+          unzip -q -o "$zip_file" -d "$IBM_TMP_DIR"
+      else
+          echo "  Error: Failed to download IBM Plex zip."
+          return 1
+      fi
+  fi
+  
+  # Map "IBM Plex Sans" -> "IBM-Plex-Sans"
+  local folder_name=$(echo "$font_name" | tr ' ' '-')
+  local search_dir="$IBM_TMP_DIR/TrueType/$folder_name"
+  
+  # Check if directory exists (inside TrueType folder from zip)
+  if [ ! -d "$search_dir" ]; then
+      echo "  Warning: Could not find folder '$folder_name' in IBM zip."
+      return 1
+  fi
+  
+  # Install files
+  local count=0
+  find "$search_dir" -name "*.ttf" | while read -r file; do
+      cp "$file" "$FONT_DIR/"
+      # Just counting in subshell won't update local var, but copying is the goal.
+  done
+  
+  # Verify installation
+  local installed=$(find "$FONT_DIR" -name "${folder_name/-/}*.ttf" | wc -l) 
+  # Note: Filenames are like IBMPlexSans-Regular.ttf, so folder name needs space removal
+  
+  echo "  Installed files for $font_name."
+}
+
+install_google_font() {
+  local font_name=$1
+  echo "Processing $font_name (Source: Google Fonts GitHub)..."
   
   # Normalize names for GitHub structure
   # Directory: lowercase, no spaces (e.g., "ibmplexmono")
-  FONT_DIR_NAME=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr -d ' ' | tr -d '+')
+  local font_dir_name=$(echo "$font_name" | tr '[:upper:]' '[:lower:]' | tr -d ' ' | tr -d '+')
   # File Prefix: Title Case, no spaces (e.g., "IBMPlexMono")
-  # Simple heuristic: remove spaces/plus signs. (User input "IBM Plex Mono" -> "IBMPlexMono")
-  FONT_FILE_PREFIX=$(echo "$font_name" | tr -d ' ' | tr -d '+')
+  local font_file_prefix=$(echo "$font_name" | tr -d ' ' | tr -d '+')
   
-  GITHUB_BASE="https://raw.githubusercontent.com/google/fonts/main/ofl/$FONT_DIR_NAME"
+  local github_base="https://raw.githubusercontent.com/google/fonts/main/ofl/$font_dir_name"
   
   # Common weights/styles to try (Static fonts)
-  VARIANTS=("Regular" "Bold" "Italic" "BoldItalic" "Medium" "Light")
+  local variants=("Regular" "Bold" "Italic" "BoldItalic" "Medium" "Light")
+  local installed_count=0
   
-  INSTALLED_COUNT=0
-  
-  for variant in "${VARIANTS[@]}"; do
-      URL="$GITHUB_BASE/$FONT_FILE_PREFIX-$variant.ttf"
-      TARGET_FILE="$FONT_DIR/$FONT_FILE_PREFIX-$variant.ttf"
+  for variant in "${variants[@]}"; do
+      local url="$github_base/$font_file_prefix-$variant.ttf"
+      local target_file="$FONT_DIR/$font_file_prefix-$variant.ttf"
       
-      if curl -sfL -o "$TARGET_FILE" "$URL"; then
+      if curl -sfL -o "$target_file" "$url"; then
           echo "  Downloaded $variant"
-          ((INSTALLED_COUNT++))
+          ((installed_count++))
       fi
   done
   
-  # Fallback: Check for Variable Fonts (VF) if no static fonts found or generally try them
-  # Common VF patterns: Name[wght].ttf, Name[wdth,wght].ttf
-  if [ $INSTALLED_COUNT -eq 0 ]; then
-      # echo "  Checking for variable fonts..."
-      VF_PATTERNS=(
-          "${FONT_FILE_PREFIX}[wght].ttf"
-          "${FONT_FILE_PREFIX}[wdth,wght].ttf"
-          "${FONT_FILE_PREFIX}-Italic[wght].ttf"
-          "${FONT_FILE_PREFIX}-Italic[wdth,wght].ttf"
-          "${FONT_FILE_PREFIX}-Roman[wght].ttf"
-          "${FONT_FILE_PREFIX}-Roman[wdth,wght].ttf"
+  # Fallback: Check for Variable Fonts (VF)
+  if [ $installed_count -eq 0 ]; then
+      local vf_patterns=(
+          "${font_file_prefix}[wght].ttf"
+          "${font_file_prefix}[wdth,wght].ttf"
+          "${font_file_prefix}-Italic[wght].ttf"
+          "${font_file_prefix}-Italic[wdth,wght].ttf"
+          "${font_file_prefix}-Roman[wght].ttf"
+          "${font_file_prefix}-Roman[wdth,wght].ttf"
       )
       
-      for vf_file in "${VF_PATTERNS[@]}"; do
-          # Create URL with encoded brackets for curl compatibility if needed, 
-          # but curl -g (globoff) is safer.
-          URL="$GITHUB_BASE/$vf_file"
-          TARGET_FILE="$FONT_DIR/$vf_file"
+      for vf_file in "${vf_patterns[@]}"; do
+          local url="$github_base/$vf_file"
+          local target_file="$FONT_DIR/$vf_file"
           
-          if curl -sfL -g -o "$TARGET_FILE" "$URL"; then
+          if curl -sfL -g -o "$target_file" "$url"; then
               echo "  Downloaded Variable Font: $vf_file"
-              ((INSTALLED_COUNT++))
+              ((installed_count++))
           fi
       done
   fi
   
-  if [ $INSTALLED_COUNT -eq 0 ]; then
-      echo "  Warning: No fonts found for $font_name at $GITHUB_BASE. (Check naming or license folder)"
+  if [ $installed_count -eq 0 ]; then
+      echo "  Warning: No fonts found for $font_name at $github_base."
   else
-      echo "  Successfully installed $INSTALLED_COUNT variants/files of $font_name"
+      echo "  Successfully installed $installed_count variants/files of $font_name"
   fi
+}
+
+
+for font_name in "$@"; do
+    # Replace + with space for consistent handling if passed from CLI
+    clean_name="${font_name//+/ }"
+    
+    if [[ "$clean_name" == "IBM Plex"* ]]; then
+        install_ibm_font "$clean_name"
+    elif [[ "$clean_name" == "SF Pro"* ]] || [[ "$clean_name" == "San Francisco"* ]]; then
+        echo "Processing $clean_name..."
+        echo "  Warning: Apple San Francisco fonts cannot be automatically downloaded due to license restrictions."
+        echo "  Please download specific files manually."
+    else
+        install_google_font "$clean_name"
+    fi
 done
+
+# Cleanup IBM tmp if used
+if [ -n "$IBM_TMP_DIR" ]; then
+    rm -rf "$IBM_TMP_DIR"
+fi
 
 echo "Done."
