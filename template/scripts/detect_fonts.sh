@@ -17,4 +17,5 @@ fi
 grep -E '\b(serif|sans|mono)[[:space:]]*:[[:space:]]*".*"' "$MAIN_FILE" | \
 sed -E 's/.*"([^"]+)".*/\1/' | \
 sort -u | \
+sed 's/ /+/g' | \
 tr '\n' ' '
