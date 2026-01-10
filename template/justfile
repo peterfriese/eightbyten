@@ -4,12 +4,19 @@
 FONTS := ` ./scripts/detect_fonts.sh main.typ `
 
 # Watch for changes and recompile
-watch:
+watch: ensure-fonts
     typst watch main.typ --font-path fonts
 
 # Build the PDF
-build:
+build: ensure-fonts
     typst compile main.typ --font-path fonts
+
+# Ensure fonts are installed
+ensure-fonts:
+    @if [ ! -d "fonts" ] || [ -z "$(ls -A fonts)" ]; then \
+        echo "Fonts not found. Installing..."; \
+        just install-fonts; \
+    fi
 
 # Open the PDF
 open:
