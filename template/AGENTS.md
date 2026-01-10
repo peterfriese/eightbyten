@@ -21,14 +21,19 @@ The main show rule that configures the document.
     *   `serif`: Body text.
     *   `sans`: Headings and UI.
     *   `mono`: Code blocks.
+*   `sizes` (dictionary): Type scale sizes. Keys: `body` (9.5pt), `h1` (28pt), `h1-lg` (64pt), `eyebrow` (10pt), `small` (8pt).
 *   `debug` (boolean): Draws layout frames for debugging margins.
 *   `codly-support` (boolean): Enables beautiful code block styling.
 
 ### Structure
 
+*   `#frontmatter[body]`, `#mainmatter[body]`, `#backmatter[body]`: **Required** semantic wrappers for the document sections. They handle page numbering (Roman/Arabic) and headers.
+*   `#dedication(content)`: Creates a vertically and horizontally centered dedication page (use inside `#frontmatter`).
 *   `#part(title)`: Starts a new Part (Level 1). Resets the page logic.
-*   `#chapter(title, eyebrow: none)`: Starts a new Chapter (Level 2).
+*   `#chapter(title, eyebrow: none, numbering: auto, outlined: true)`: Starts a new Chapter (Level 2).
     *   `eyebrow`: Optional superscript-like text above the title.
+    *   `numbering`: Custom numbering logic (or `none`).
+    *   `outlined`: Set to `false` to hide from TOC.
 *   `#section(title)`: Level 3 heading.
 *   `#subsection(title)`: Level 4 heading.
 *   `#appendix(title)`: Starts a numbered Appendix (A, B, C...).
@@ -37,7 +42,8 @@ The main show rule that configures the document.
 
 ### Content Blocks
 
-*   `#note(content)`: Places content in the wide margin (sidenote).
+*   `#note(content, dy: 0pt)`: Places content in the wide margin (sidenote).
+    *   `dy`: adjust vertical position (e.g., `dy: -2em`).
 *   `#notefigure(content, caption: ...)`: Places a figure in the wide margin.
 *   `#wideblock(content)`: A block that spans the full width (main column + margin).
 *   #snippet(filename: "name", info: "desc", body)`: A code block with a filename label in the margin.
