@@ -1,5 +1,8 @@
 # Justfile for Book Project
 
+# Required fonts (space-separated list of Google Fonts families)
+FONTS := "IBM Plex Serif" "IBM Plex Sans" "IBM Plex Mono"
+
 # Watch for changes and recompile
 watch:
     typst watch main.typ
@@ -15,3 +18,8 @@ open:
 # Clean up generated files
 clean:
     rm -f main.pdf
+
+# Install required fonts
+install-fonts:
+    @echo "Installing fonts: $(FONTS)"
+    ./scripts/install_fonts.sh $(FONTS)
