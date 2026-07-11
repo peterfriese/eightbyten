@@ -1,6 +1,7 @@
 /tests/output
 /crafting-interpreters
 *.pdf
+.DS_Store
 .envrc.local
 
 # OpenCode: holds a per-project API key. Use opencode.example.jsonc as the template.

@@ -1,0 +1,33 @@
+{
+    // Per-project OpenCode config template.
+    //
+    // Setup:
+    //   1. Copy this file to `opencode.jsonc` (which is gitignored, so your key
+    //      never gets committed).
+    //   2. Replace the apiKey values below with this project's key(s).
+    //      Get keys at https://opencode.ai/auth
+    //
+    // Both the TUI and the desktop (GUI) app read opencode.jsonc from the
+    // project root, so keys work in both without needing environment vars.
+    //
+    // OpenCode has two separate services, each its own provider:
+    //   - "opencode"     -> Zen (pay-as-you-go).   Models: opencode/<id>
+    //   - "opencode-go"  -> Go  ($10/mo sub).       Models: opencode-go/<id>
+    // Configure whichever you use. A provider only appears in the model picker
+    // once it's listed here. Zen and Go may require DIFFERENT keys.
+    "$schema": "https://opencode.ai/config.json",
+    "model": "opencode/deepseek-v4-pro",
+    "autoupdate": true,
+    "provider": {
+        "opencode": {
+            "options": {
+                "apiKey": "sk-REPLACE-WITH-YOUR-ZEN-KEY"
+            }
+        },
+        "opencode-go": {
+            "options": {
+                "apiKey": "sk-REPLACE-WITH-YOUR-GO-KEY"
+            }
+        }
+    }
+}
