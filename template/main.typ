@@ -1,7 +1,7 @@
 // Use this import when developing the package locally or using the template from the repo:
 // #import "../lib.typ": *
 // Use this import when using the package from the registry:
-#import "@local/eightbyten:0.2.0": *
+#import "@local/eightbyten:0.2.1": *
 
 #show: eightbyten.with(
   title: "Book Template",
@@ -16,7 +16,7 @@
   fonts: (
     serif: "IBM Plex Serif",
     sans: "IBM Plex Sans",
-    mono: "IBM Plex Mono"
+    mono: "Source Code Pro"
     // To use Apple fonts (requires manual installation via `just install-fonts` instructions):
     // serif: "New York",
     // sans: "SF Pro",

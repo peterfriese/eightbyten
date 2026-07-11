@@ -1,5 +1,5 @@
 // Use this import when using the package from the registry:
-#import "@local/eightbyten:0.2.0": *
+#import "@local/eightbyten:0.2.1": *
 
 // Or use this import when developing the package locally:
 // #import "../lib.typ": *

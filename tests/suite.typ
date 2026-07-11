@@ -29,6 +29,7 @@
 #part("Part One")
 
 #include "chapters/01-test.typ"
+#include "chapters/02-unnumbered-chapter.typ"
 
 #appendix("Test Appendix")
 This is an appendix.

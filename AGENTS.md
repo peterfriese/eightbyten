@@ -88,3 +88,8 @@ just thumbnails
 *   **"Package not found"**: Run `just install` to ensure the registry is up to date.
 *   **"Layout did not converge"**: This is common with complex Tufte layouts. Check `layout.typ` for circular dependency in state queries (e.g., headers measuring themselves).
 *   **"Script hang"**: The `scripts/package` script uses `rm -rf` to clean up. If it hangs, check file permissions in `~/Library/Application Support/typst/packages/local`.
+
+## States maintained
+
+- `chapter-eyebrow` — the chapter's eyebrow text. Set by `#chapter()`, reset by `#part()`, `#appendix()`, `#special-appendix()`, `#appendix-part()`. Read by `chapter-page-layout` in `layout.typ`.
+- `chapter-numbering` — the current chapter's numbering style (`auto`, `none`, or a custom numbering function). Set by `#chapter()`, `#appendix()`, `#special-appendix()`, `#part()`. Read by `#section()`, `#subsection()`, and `#subsubsection()` to decide whether to suppress section numbering in unnumbered chapters.

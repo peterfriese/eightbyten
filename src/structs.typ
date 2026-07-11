@@ -12,6 +12,7 @@
 #import "utils.typ" as utils: tracking-figure, get-margin-align
 
 #let chapter-eyebrow = state("chapter-eyebrow", none)
+#let chapter-numbering = state("chapter-numbering", auto)
 
 /// Creates a Chapter heading (Level 2) with optional eyebrow text.
 ///
@@ -21,6 +22,7 @@
 /// - outlined (boolean): Whether to include this chapter in the table of contents.
 #let chapter(title, eyebrow: none, numbering: auto, outlined: true) = {
   chapter-eyebrow.update(eyebrow)
+  chapter-numbering.update(numbering)
   let heading-args = (level: 2, outlined: outlined)
   if numbering != auto {
     heading-args.insert("numbering", numbering)
@@ -39,6 +41,7 @@
   // Customarily parts might reset chapters, but user didn't ask. 
   // We'll just step the part counter.
   chapter-eyebrow.update(none)
+  chapter-numbering.update(auto)
   counter("part").step()
   [#heading(level: 1, supplement: "Part", numbering: none)[#title] <part>]
 }
@@ -47,21 +50,42 @@
 ///
 /// - title (content | string): The section title.
 #let section(title) = {
-  heading(level: 3)[#title]
+  context {
+    let numbering = chapter-numbering.get()
+    if numbering == none {
+      heading(level: 3, numbering: none)[#title]
+    } else {
+      heading(level: 3)[#title]
+    }
+  }
 }
 
 /// Creates a Subsection heading (Level 4).
 ///
 /// - title (content | string): The subsection title.
 #let subsection(title) = {
-  heading(level: 4)[#title]
+  context {
+    let numbering = chapter-numbering.get()
+    if numbering == none {
+      heading(level: 4, numbering: none)[#title]
+    } else {
+      heading(level: 4)[#title]
+    }
+  }
 }
 
 /// Creates a Sub-subsection heading (Level 5).
 ///
 /// - title (content | string): The sub-subsection title.
 #let subsubsection(title) = {
-  heading(level: 5)[#title]
+  context {
+    let numbering = chapter-numbering.get()
+    if numbering == none {
+      heading(level: 5, numbering: none)[#title]
+    } else {
+      heading(level: 5)[#title]
+    }
+  }
 }
 
 /// Creates an Appendix heading (Level 2).
@@ -72,6 +96,7 @@
 #let appendix(title) = {
   // Appendices use Roman numbering (I, II...) per user request
   chapter-eyebrow.update(none)
+  chapter-numbering.update(auto)
   heading(level: 2, numbering: (..nums) => numbering("I", nums.pos().last()), supplement: "Appendix")[#title]
 }
 
@@ -84,6 +109,7 @@
   // Special unnumbered appendices (Glossary, Index, Bibliography)
   // These should appear in TOC and have headers, but no numbering.
   chapter-eyebrow.update(none)
+  chapter-numbering.update(none)
   [#heading(level: 2, numbering: none, supplement: "Appendix")[#title] <special-appendix>]
 }
 
