@@ -57,7 +57,7 @@ The main show rule that configures the document.
     *   `dy`: adjust vertical position (e.g., `dy: -2em`).
 *   `#notefigure(content, caption: ...)`: Places a figure in the wide margin.
 *   `#wideblock(content)`: A block that spans the full width (main column + margin).
-*   #snippet(filename: "name", info: "desc", body)`: A code block with a filename label in the margin.
+*   `#snippet(filename: "name", info: "desc", body)` / `#snippet(source: path("file.swift"))`: A code block with a filename label in the margin. Can either show inline code via a trailing content block, or read an external file via a `path()` (Typst 0.15+). When `source` is provided, the filename is auto-derived and the language is detected from the extension.
 *   `#design-note(title)`: A tracked note about design decisions.
 *   `#challenges()`: A specific block listing challenges for the current chapter.
 *   `#blockquote(attribution: "Author", body)`: A styled blockquote with optional attribution.
@@ -213,9 +213,14 @@ fn main() {
 
 - **Snippet**: A file-like block with a filename and optional info.
   ```typ
+  // Inline code (traditional pattern)
   #snippet(filename: "main.rs", info: "The entry point")[
     ... code ...
   ]
+
+  // From external file (Typst 0.15+ path type)
+  #snippet(source: path("../code/main.rs"), info: "The entry point")
+  // filename auto-derived, language auto-detected
   ```
 
 - **Blockquote**: A styled quote with optional attribution.

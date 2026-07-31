@@ -98,7 +98,7 @@ This template excels at marginalia (notes in the wide margin).
 ### Special Blocks
 
 *   **Wide Blocks**: For content that needs more space (like a large code block or table), use `#wideblock[...]`. It spans the main column AND the margin.
-*   **Code Snippets**: Use `#snippet(filename: "main.rs", info: "Entry Point", [code...])` to show a file listing with a label in the margin.
+*   **Code Snippets**: Use `#snippet(filename: "main.rs", info: "Entry Point", [code...])` to show a file listing with a label in the margin. Or reference an external file: `#snippet(source: path("../code/main.rs"))` (Typst 0.15+ with auto-detected language and filename).
 *   **Blockquotes**: Use `#blockquote(attribution: "Author")[Quote text]` for improved aesthetics.
 
 ### Indices and Lists

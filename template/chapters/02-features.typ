@@ -1,4 +1,4 @@
-#import "@local/eightbyten:0.2.1": *
+#import "@local/eightbyten:0.3.0": *
 
 #chapter("Features", eyebrow: "Showcase")
 
@@ -12,7 +12,11 @@ You can add side notes using the `#note`#index("Marginalia") command. #note[This
 
 #section("Code Snippets")
 
-For code examples, use the `#snippet` function. It wraps the code block and adds a filename and optional info string in the margin.
+Use the `#snippet` function to display code with a filename label in the margin. It supports two modes: inline content blocks (the traditional pattern) and reading from external files via `source: path(...)` (Typst 0.15+). In file mode, the filename is auto-derived from the path and the language is detected from the extension.
+
+#subsection("Inline Body")
+
+The simplest usage: a content block with a filename and optional info.
 
 #snippet(filename: "hello.rs", info: "Rust Example")[
 ```rust
@@ -21,6 +25,30 @@ fn main() {
 }
 ```
 ]
+
+You can skip the filename or info — they're both optional:
+
+#snippet(info: "Just info, no filename")[
+  This is a bare snippet with only an info string.
+]
+
+#snippet()[
+  A snippet with no filename and no info at all — just the code.
+]
+
+#subsection("From File (path)")
+
+Pass a `path()` and the package reads the file for you. The language is auto-detected from the extension and the filename label is derived from the path:
+
+#snippet(source:   path("../code/hello.swift"))
+
+Add an info string to annotate what you're showing:
+
+#snippet(source:   path("../code/hello.swift"), info: "The canonical example")
+
+Override the auto-derived filename if you want a different label in the margin:
+
+#snippet(source:   path("../code/fib.py"), filename: "fibonacci.py", info: "Renamed in margin")
 
 #section("Wide Blocks")
 
