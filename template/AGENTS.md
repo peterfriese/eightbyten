@@ -58,6 +58,7 @@ The main show rule that configures the document.
 *   `#notefigure(content, caption: ...)`: Places a figure in the wide margin.
 *   `#wideblock(content)`: A block that spans the full width (main column + margin).
 *   `#snippet(filename: "name", info: "desc", body)` / `#snippet(source: path("file.swift"))`: A code block with a filename label in the margin. Can either show inline code via a trailing content block, or read an external file via a `path()` (Typst 0.15+). When `source` is provided, the filename is auto-derived and the language is detected from the extension.
+*   `#codeshot(filename: "name", info: "desc", image: none, caption: none, [body])` / `#codeshot(source: path("file.swift"), image: path("shot.png"), caption: "Caption")`: Like `#snippet`, but also displays an optional screenshot and caption beneath the filename in the margin, so the code block and screenshot render side-by-side. When `image` is `none`, this is identical to `#snippet`.
 *   `#design-note(title)`: A tracked note about design decisions.
 *   `#challenges()`: A specific block listing challenges for the current chapter.
 *   `#blockquote(attribution: "Author", body)`: A styled blockquote with optional attribution.
@@ -221,6 +222,18 @@ fn main() {
   // From external file (Typst 0.15+ path type)
   #snippet(source: path("../code/main.rs"), info: "The entry point")
   // filename auto-derived, language auto-detected
+  ```
+
+- **Codeshot**: A code block with an optional screenshot in the margin.
+  ```typ
+  // With inline code and screenshot
+  #codeshot(filename: "ContentView.swift", info: "Main view", image: path("screenshot.png"), caption: [Figure 1: Result])[
+    struct ContentView: View { ... }
+  ]
+
+  // From external file with screenshot
+  #codeshot(source: path("../code/main.rs"), info: "Example", image: path("out.png"))
+  // filename and language auto-detected
   ```
 
 - **Blockquote**: A styled quote with optional attribution.

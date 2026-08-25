@@ -191,6 +191,7 @@ To disable `codly` support, set `codly-support: false` in the configuration.
 The package includes several semantic blocks:
 
 - **Snippet**: Use `#snippet(filename: "...", info: "...")` for file listings.
+- **Codeshot**: Use `#codeshot(source: path("file.swift"), image: path("shot.png"), caption: "Caption")` for code blocks with a screenshot in the margin.
 - **Blockquote**: Use `#blockquote(attribution: "...")` for epigraphs or quotes.
 - **Design Note**: Use `#design-note("Title")` to mark design decisions (can be listed with `#list-of-design-notes`).
 - **Challenges**: Use `#challenges()` to mark exercise sections (can be listed with `#list-of-challenges`).
